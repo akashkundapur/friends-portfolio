@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
-import { getSiteUrl } from "@/lib/env";
+import { getTrustedOrigin } from "@/lib/env";
 import { isOwnerEmail } from "@/lib/owner";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,9 +25,9 @@ export async function sendMagicLink(_previous: LoginState, formData: FormData): 
     return { status: "error", message: "This portfolio is private to edit 🙏", email };
   }
 
-  // The link must return to the same site the owner is on now: the browser keeps a
-  // one-time secret in a cookie there, and the link only works with it.
-  const origin = (await headers()).get("origin") ?? getSiteUrl();
+  // The link should return to the site the owner is on now (the browser keeps a one-time
+  // secret in a cookie there), but only if that address is one of ours.
+  const origin = getTrustedOrigin((await headers()).get("origin"));
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,

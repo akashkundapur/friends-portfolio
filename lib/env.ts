@@ -84,6 +84,32 @@ export function isEmailConfigured(): boolean {
   return isSet("GMAIL_USER") && isSet("GMAIL_APP_PASSWORD");
 }
 
+/**
+ * Picks the address a sign-in link should return to. The request's Origin header is
+ * attacker-controllable, so it is only used when it matches an address this deployment
+ * owns; anything else falls back to the configured site URL.
+ */
+export function getTrustedOrigin(requestOrigin: string | null): string {
+  const owned = [
+    getSiteUrl(),
+    // Set by Vercel itself, not by the visitor.
+    ...[
+      process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      process.env.VERCEL_BRANCH_URL,
+      process.env.VERCEL_URL,
+    ]
+      .filter(Boolean)
+      .map((host) => `https://${host}`),
+  ];
+  const isLocalDev =
+    process.env.NODE_ENV !== "production" &&
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(requestOrigin ?? "");
+
+  return requestOrigin && (owned.includes(requestOrigin) || isLocalDev)
+    ? requestOrigin
+    : getSiteUrl();
+}
+
 /** The public address of the site, without a trailing slash. */
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
