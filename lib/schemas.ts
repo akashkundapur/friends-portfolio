@@ -20,7 +20,7 @@ export function normalizeUrl(value: string): string {
   return `https://${url}`;
 }
 
-function isWebUrl(value: string): boolean {
+export function isWebUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".");

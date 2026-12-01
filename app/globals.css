@@ -206,6 +206,17 @@
   }
 }
 
+/* The language ring draws itself once, segment by segment. */
+.donut-segment {
+  animation: donut-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes donut-in {
+  from {
+    stroke-dasharray: 0 var(--circ);
+  }
+}
+
 /* An endless banner. The content is rendered twice and slides by exactly one copy. */
 @utility marquee {
   display: flex;

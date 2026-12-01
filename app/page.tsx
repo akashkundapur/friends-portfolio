@@ -3,6 +3,7 @@ import { About, type Stat } from "@/components/sections/about";
 import { Achievements } from "@/components/sections/achievements";
 import { Contact } from "@/components/sections/contact";
 import { Footer } from "@/components/sections/footer";
+import { GithubSection } from "@/components/sections/github-section";
 import { Hero } from "@/components/sections/hero";
 import { Projects } from "@/components/sections/projects";
 import { SiteHeader, type NavLink } from "@/components/sections/site-header";
@@ -10,6 +11,7 @@ import { Skills } from "@/components/sections/skills";
 import { Timeline } from "@/components/sections/timeline";
 import { getPortfolio } from "@/lib/data/portfolio";
 import { getMissingEnv } from "@/lib/env";
+import { getGithubSummary } from "@/lib/github/summary";
 
 // Rebuilt at most once a minute; dashboard saves refresh it immediately.
 export const revalidate = 60;
@@ -42,6 +44,8 @@ export default async function HomePage() {
   if (!portfolio) return <NotReady />;
 
   const { profile, skills, projects, experience, education } = portfolio;
+  // Hidden (null) when there's no username, no such user, or GitHub is unreachable.
+  const github = await getGithubSummary(profile.github_username).catch(() => null);
   const hasJourney = experience.length > 0 || education.length > 0;
   const stats: Stat[] = [
     { label: "Projects", value: projects.length },
@@ -54,6 +58,7 @@ export default async function HomePage() {
     hasAbout && { id: "about", label: "About" },
     skills.length > 0 && { id: "skills", label: "Skills" },
     projects.length > 0 && { id: "projects", label: "Projects" },
+    github && { id: "github", label: "GitHub" },
     hasJourney && { id: "journey", label: "Journey" },
     { id: "contact", label: "Contact" },
   ].filter((link) => !!link);
@@ -72,6 +77,7 @@ export default async function HomePage() {
         {hasAbout && <About profile={profile} stats={stats} />}
         {skills.length > 0 && <Skills skills={skills} style={profile.skills_style} />}
         {projects.length > 0 && <Projects projects={projects} />}
+        {github && <GithubSection summary={github} />}
         {hasJourney && <Timeline experience={experience} education={education} />}
         {profile.achievements.length > 0 && <Achievements achievements={profile.achievements} />}
         <Contact profile={profile} />

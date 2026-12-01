@@ -39,7 +39,7 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
                 className="glass flex flex-col-reverse items-center justify-center gap-1 rounded-3xl px-2 py-7 text-center sm:py-10"
               >
                 <dt className="text-xs text-muted-foreground sm:text-sm">{stat.label}</dt>
-                <dd className="font-heading text-4xl font-extrabold text-accent-ink tabular-nums sm:text-6xl">
+                <dd className="font-heading text-4xl font-extrabold whitespace-nowrap text-accent-ink tabular-nums sm:text-6xl">
                   {stat.value}
                 </dd>
               </div>

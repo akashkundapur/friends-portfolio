@@ -1,0 +1,241 @@
+"use client";
+
+import { Lightbulb, RefreshCw, Search, Star, TriangleAlert } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Panel } from "@/components/dashboard/page-header";
+import { useAction } from "@/components/dashboard/use-action";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  importRepos,
+  refreshGithubList,
+  saveGithubUsername,
+  syncGithubProjects,
+} from "@/lib/actions/github";
+
+/** The few repository facts the page needs (nothing else is sent to the browser). */
+export type RepoCard = {
+  id: number;
+  name: string;
+  description: string | null;
+  html_url: string;
+  homepage: string | null;
+  language: string | null;
+  stargazers_count: number;
+  pushed_at: string;
+  fork: boolean;
+  archived: boolean;
+};
+
+const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+
+export function GithubImporter({
+  username,
+  repos,
+  error,
+  importedIds,
+}: {
+  username: string;
+  repos: RepoCard[] | null;
+  error: string | null;
+  /** GitHub repository ids that already have a project. */
+  importedIds: number[];
+}) {
+  const { pending, run } = useAction();
+  const [name, setName] = useState(username);
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [overwrite, setOverwrite] = useState(false);
+  const imported = useMemo(() => new Set(importedIds), [importedIds]);
+
+  const visible = useMemo(
+    () =>
+      (repos ?? []).filter(
+        (repo) =>
+          (showAll || (!repo.fork && !repo.archived)) &&
+          `${repo.name} ${repo.description ?? ""} ${repo.language ?? ""}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+      ),
+    [repos, showAll, query],
+  );
+  const toggle = (id: number, on: boolean) =>
+    setSelected((current) => {
+      const next = new Set(current);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  return (
+    <div className="space-y-5">
+      <Panel title="Your GitHub account" description="Public repositories only. Nothing is changed on GitHub.">
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(() => saveGithubUsername(name));
+          }}
+        >
+          <div className="min-w-48 flex-1 space-y-2">
+            <Label htmlFor="github-username">GitHub username</Label>
+            <Input
+              id="github-username"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="octocat"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+          </div>
+          <Button type="submit" size="lg" disabled={pending}>
+            {username ? "Save username" : "Connect"}
+          </Button>
+        </form>
+      </Panel>
+
+      <Alert>
+        <Lightbulb aria-hidden />
+        <AlertDescription>
+          Add your Vercel link in your GitHub repo&apos;s <strong>Website</strong> field (the gear next
+          to <em>About</em> on the repository page). It becomes the project&apos;s live link, and we
+          take a screenshot of it as the picture.
+        </AlertDescription>
+      </Alert>
+
+      {error && (
+        <Alert variant="destructive">
+          <TriangleAlert aria-hidden />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      {importedIds.length > 0 && (
+        <Panel
+          title="Keep imported projects up to date"
+          description={`${importedIds.length} ${importedIds.length === 1 ? "project is" : "projects are"} linked to GitHub. Syncing refreshes star counts and, by default, keeps anything you edited by hand.`}
+        >
+          <div className="flex flex-wrap items-center gap-4">
+            <Button size="lg" disabled={pending} onClick={() => run(() => syncGithubProjects(overwrite))}>
+              <RefreshCw aria-hidden className={pending ? "animate-spin" : ""} /> Sync now
+            </Button>
+            <div className="flex items-center gap-2">
+              <Switch id="overwrite" checked={overwrite} onCheckedChange={setOverwrite} />
+              <Label htmlFor="overwrite">Overwrite my edits with GitHub&apos;s text</Label>
+            </div>
+          </div>
+        </Panel>
+      )}
+
+      {repos && (
+        <Panel
+          title={`Your repositories (${visible.length})`}
+          description="Tick the ones you want on your portfolio. Re-importing one you already have refreshes it."
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-48 flex-1">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                aria-label="Search repositories"
+                placeholder="Search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Switch id="show-all" checked={showAll} onCheckedChange={setShowAll} />
+              <Label htmlFor="show-all">Show forks &amp; archived</Label>
+            </div>
+            <Button
+              variant="outline"
+              disabled={pending}
+              onClick={() => run(() => refreshGithubList())}
+            >
+              <RefreshCw aria-hidden /> Refresh list
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setSelected(new Set(visible.filter((r) => !imported.has(r.id)).map((r) => r.id)))}
+            >
+              Select all new
+            </Button>
+          </div>
+
+          {visible.length === 0 ? (
+            <p className="py-6 text-center text-muted-foreground">
+              {repos.length === 0 ? "This account has no public repositories yet." : "No repositories match."}
+            </p>
+          ) : (
+            <ul className="grid gap-3 md:grid-cols-2">
+              {visible.map((repo) => {
+                const id = `repo-${repo.id}`;
+                return (
+                  <li key={repo.id}>
+                    <label
+                      htmlFor={id}
+                      className="flex h-full cursor-pointer gap-3 rounded-2xl border p-4 transition has-data-[state=checked]:border-primary has-data-[state=checked]:bg-primary/5 hover:bg-muted/50"
+                    >
+                      <Checkbox
+                        id={id}
+                        checked={selected.has(repo.id)}
+                        onCheckedChange={(on) => toggle(repo.id, on === true)}
+                        className="mt-1"
+                      />
+                      <span className="min-w-0 flex-1 space-y-1.5">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold break-all">{repo.name}</span>
+                          {imported.has(repo.id) && (
+                            <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                              Imported
+                            </span>
+                          )}
+                          {repo.fork && <span className="text-xs text-muted-foreground">fork</span>}
+                          {repo.archived && <span className="text-xs text-muted-foreground">archived</span>}
+                        </span>
+                        <span className="line-clamp-2 block text-sm text-muted-foreground">
+                          {repo.description || "No description on GitHub."}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                          {repo.language && <span className="font-medium text-foreground">{repo.language}</span>}
+                          <span className="inline-flex items-center gap-1">
+                            <Star aria-hidden className="size-3" /> {repo.stargazers_count}
+                            <span className="sr-only"> stars</span>
+                          </span>
+                          <span>Updated {date.format(new Date(repo.pushed_at))}</span>
+                        </span>
+                        {repo.homepage ? (
+                          <span className="block text-xs break-all text-accent-ink">Live: {repo.homepage}</span>
+                        ) : (
+                          <span className="block text-xs text-muted-foreground">No Website set on GitHub</span>
+                        )}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Panel>
+      )}
+
+      {selected.size > 0 && (
+        <div className="sticky bottom-24 z-10 flex justify-end md:bottom-4">
+          <Button
+            size="lg"
+            disabled={pending}
+            className="shadow-xl shadow-black/30"
+            onClick={() => run(() => importRepos([...selected]), () => setSelected(new Set()))}
+          >
+            Import {selected.size} {selected.size === 1 ? "project" : "projects"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

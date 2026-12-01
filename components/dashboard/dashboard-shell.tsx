@@ -17,6 +17,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
+import { GitHubIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 type NavItem = { href: string; label: string; icon: ComponentType<{ className?: string }> };
@@ -27,6 +28,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/appearance", label: "Avatar & Theme", icon: Palette },
   { href: "/dashboard/skills", label: "Skills", icon: Sparkles },
   { href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
+  { href: "/dashboard/github", label: "Import from GitHub", icon: GitHubIcon },
   { href: "/dashboard/experience", label: "Experience", icon: Briefcase },
   { href: "/dashboard/education", label: "Education", icon: GraduationCap },
   { href: "/dashboard/messages", label: "Messages", icon: Inbox },
