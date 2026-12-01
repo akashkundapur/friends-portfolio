@@ -1,0 +1,188 @@
+/**
+ * Validation shared by the dashboard forms (browser) and Server Actions (server).
+ * The server re-validates everything: never trust what the browser sends.
+ */
+import * as z from "zod";
+
+export const AVATAR_STYLES = ["adventurer", "fun-emoji", "notionists", "photo"] as const;
+export const THEMES = ["dark", "light"] as const;
+export const SKILLS_STYLES = ["bento", "sphere"] as const;
+
+const text = (max: number) =>
+  z.string().trim().max(max, `Keep this under ${max} characters`);
+
+const requiredText = (label: string, max: number) => text(max).min(1, `${label} is required`);
+
+/** Adds https:// when someone types "github.com/me". Leaves other schemes for validation to reject. */
+export function normalizeUrl(value: string): string {
+  const url = value.trim();
+  if (!url || /^[a-z][a-z0-9+.-]*:/i.test(url)) return url;
+  return `https://${url}`;
+}
+
+function isWebUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".");
+  } catch {
+    return false;
+  }
+}
+
+/** Empty, or a real http(s) link. Rejecting other schemes blocks `javascript:` links. */
+export const optionalUrl = z
+  .string()
+  .max(500, "That link is too long")
+  .transform(normalizeUrl)
+  .refine((value) => value === "" || isWebUrl(value), "Enter a full link, like https://example.com");
+
+const optionalEmail = z
+  .string()
+  .trim()
+  .refine((value) => value === "" || z.email().safeParse(value).success, "That isn't a valid email");
+
+const stringList = (itemMax: number, maxItems: number) =>
+  z
+    .array(z.string().trim().max(itemMax, `Keep each line under ${itemMax} characters`))
+    .max(maxItems, `Up to ${maxItems} entries`)
+    .transform((items) => items.filter(Boolean));
+
+export const socialsSchema = z.object({
+  github: optionalUrl,
+  linkedin: optionalUrl,
+  instagram: optionalUrl,
+  x: optionalUrl,
+  website: optionalUrl,
+});
+
+export const profileSchema = z.object({
+  name: requiredText("Your name", 80),
+  role: text(80),
+  tagline: text(160),
+  location: text(80),
+  bio: text(1500),
+  fun_facts: stringList(140, 12),
+  achievements: stringList(80, 20),
+  socials: socialsSchema,
+});
+
+export const accentColor = z
+  .string()
+  .regex(/^#[0-9a-f]{6}$/i, "Pick a colour like #7c5cff")
+  .transform((v) => v.toLowerCase());
+
+export const appearanceSchema = z.object({
+  avatar_style: z.enum(AVATAR_STYLES),
+  avatar_seed: requiredText("Avatar seed", 60),
+  accent_color: accentColor,
+  theme: z.enum(THEMES),
+  skills_style: z.enum(SKILLS_STYLES),
+});
+
+export const onboardingSchema = z.object({
+  name: requiredText("Your name", 80),
+  role: requiredText("Your role", 80),
+  tagline: text(160),
+  avatar_style: z.enum(AVATAR_STYLES),
+  avatar_seed: requiredText("Avatar seed", 60),
+  accent_color: accentColor,
+});
+
+/** Accepts "octocat" or a pasted "https://github.com/octocat". */
+export const githubUsername = z
+  .string()
+  .trim()
+  .transform((v) =>
+    v.replace(/^(https?:\/\/)?(www\.)?github\.com\//i, "").replace(/^@/, "").replace(/\/.*$/, ""),
+  )
+  .refine(
+    (v) => v === "" || /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(v),
+    "That doesn't look like a GitHub username",
+  );
+
+export const settingsSchema = z.object({
+  github_username: githubUsername,
+  contact_email: optionalEmail,
+});
+
+export const skillSchema = z.object({
+  name: requiredText("Skill name", 40),
+  level: z.number().int().min(0).max(100),
+  icon: text(8),
+});
+
+export const projectSchema = z.object({
+  title: requiredText("Title", 80),
+  description: text(1000),
+  image_url: optionalUrl,
+  tags: stringList(30, 12),
+  live_url: optionalUrl,
+  repo_url: optionalUrl,
+  featured: z.boolean(),
+});
+
+export const experienceSchema = z.object({
+  company: requiredText("Company", 80),
+  role: requiredText("Role", 80),
+  start_date: text(30),
+  end_date: text(30),
+  description: text(1000),
+});
+
+export const educationSchema = z.object({
+  school: requiredText("School", 100),
+  degree: text(120),
+  year: text(40),
+});
+
+export const COLLECTION_SCHEMAS = {
+  skills: skillSchema,
+  projects: projectSchema,
+  experience: experienceSchema,
+  education: educationSchema,
+} as const;
+
+export type CollectionName = keyof typeof COLLECTION_SCHEMAS;
+
+export const collectionName = z.enum(["skills", "projects", "experience", "education"]);
+
+// ── Backup import ────────────────────────────────────────────────────────────
+
+const sortOrder = z.number().int().min(0).max(10_000).default(0);
+
+export const backupSchema = z.object({
+  version: z.literal(1),
+  profile: profileSchema.extend({
+    ...appearanceSchema.shape,
+    github_username: githubUsername,
+    contact_email: optionalEmail,
+    photo_url: optionalUrl.nullable(),
+    resume_url: optionalUrl.nullable(),
+  }),
+  skills: z.array(skillSchema.extend({ sort_order: sortOrder })).max(200),
+  projects: z
+    .array(
+      projectSchema.extend({
+        image_url: optionalUrl.nullable(),
+        live_url: optionalUrl.nullable(),
+        repo_url: optionalUrl.nullable(),
+        sort_order: sortOrder,
+        source: z.enum(["manual", "github"]).default("manual"),
+        github_repo_id: z.number().int().nullable().default(null),
+        github_snapshot: z
+          .object({
+            title: z.string(),
+            description: z.string(),
+            tags: z.array(z.string()),
+            repo_url: z.string(),
+            live_url: z.string().nullable(),
+          })
+          .nullable()
+          .default(null),
+        stars: z.number().int().min(0).default(0),
+      }),
+    )
+    .max(200),
+  experience: z.array(experienceSchema.extend({ sort_order: sortOrder })).max(100),
+  education: z.array(educationSchema.extend({ sort_order: sortOrder })).max(100),
+});
