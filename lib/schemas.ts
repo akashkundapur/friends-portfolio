@@ -146,6 +146,21 @@ export type CollectionName = keyof typeof COLLECTION_SCHEMAS;
 
 export const collectionName = z.enum(["skills", "projects", "experience", "education"]);
 
+// ── Public contact form ──────────────────────────────────────────────────────
+
+export const contactSchema = z.object({
+  name: requiredText("Your name", 100),
+  email: z.string().trim().max(254).pipe(z.email("Enter a valid email address")),
+  subject: requiredText("Subject", 200),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Write at least 10 characters")
+    .max(5000, "Keep this under 5000 characters"),
+  /** Honeypot: hidden from people, so anything typed here came from a bot. */
+  website: z.string().max(200),
+});
+
 // ── Backup import ────────────────────────────────────────────────────────────
 
 const sortOrder = z.number().int().min(0).max(10_000).default(0);

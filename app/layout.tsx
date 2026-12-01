@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SetupScreen } from "@/components/setup-screen";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getPublicProfile } from "@/lib/data/portfolio";
 import { getMissingEnv, getMissingOptionalEnv } from "@/lib/env";
+import { accentToCssVars } from "@/lib/theme/accent";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
+const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Portfolio",
@@ -19,24 +22,30 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const missing = getMissingEnv();
+  const profile = await getPublicProfile();
+  const theme = profile?.theme ?? "dark";
 
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} dark antialiased`}
+      className={`${body.variable} ${display.variable} ${theme} antialiased`}
+      // The owner's colour, applied before first paint so there is no flash.
+      style={profile ? accentToCssVars(profile.accent_color) : undefined}
     >
       <body className="min-h-dvh">
-        {missing.length > 0 ? (
-          <SetupScreen missing={missing} optional={getMissingOptionalEnv()} />
-        ) : (
-          <TooltipProvider>
-            {children}
-            <Toaster position="top-center" richColors />
-          </TooltipProvider>
-        )}
+        <ThemeProvider defaultTheme={theme}>
+          {missing.length > 0 ? (
+            <SetupScreen missing={missing} optional={getMissingOptionalEnv()} />
+          ) : (
+            <TooltipProvider>
+              {children}
+              <Toaster position="top-center" richColors />
+            </TooltipProvider>
+          )}
+        </ThemeProvider>
       </body>
     </html>
   );

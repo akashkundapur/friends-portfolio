@@ -1,0 +1,82 @@
+import Image from "next/image";
+import { ArrowDownRight, Download } from "lucide-react";
+import { SocialLinks } from "@/components/sections/social-links";
+import { getAvatarUrl } from "@/lib/avatar";
+import { parseStorageUrl } from "@/lib/storage";
+import type { Profile } from "@/lib/types";
+
+/** Our storage links accept `?download=name` to save the file instead of opening it. */
+function resumeLink(profile: Profile): string | null {
+  if (!profile.resume_url) return null;
+  if (!parseStorageUrl(profile.resume_url)) return profile.resume_url;
+  const filename = `${profile.name.trim().replace(/\s+/g, "-")}-resume.pdf`;
+  return `${profile.resume_url}?download=${encodeURIComponent(filename)}`;
+}
+
+export function Hero({ profile }: { profile: Profile }) {
+  const resume = resumeLink(profile);
+  // Long names get a smaller size so a single word never overflows a phone.
+  const longestWord = Math.max(...profile.name.split(/\s+/).map((word) => word.length));
+  const nameSize =
+    longestWord > 11
+      ? "text-[clamp(2.25rem,8.5vw,6rem)]"
+      : "text-[clamp(3.25rem,13vw,9.5rem)]";
+
+  return (
+    <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden">
+      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
+        <div className="order-2 min-w-0 space-y-7 lg:order-1">
+          <h1 className={`${nameSize} leading-[0.88] font-extrabold tracking-[-0.045em] break-words`}>
+            {profile.name}
+          </h1>
+          <div className="space-y-3">
+            {profile.role && (
+              <p className="font-heading text-2xl font-semibold text-accent-ink sm:text-3xl">
+                {profile.role}
+              </p>
+            )}
+            {profile.tagline && (
+              <p className="max-w-xl text-lg text-pretty text-muted-foreground">{profile.tagline}</p>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="#contact"
+              className="inline-flex h-13 items-center gap-2 rounded-full bg-primary px-7 font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition-transform hover:-translate-y-0.5"
+            >
+              Contact me <ArrowDownRight aria-hidden className="size-5" />
+            </a>
+            {resume && (
+              <a
+                href={resume}
+                target="_blank"
+                rel="noreferrer"
+                className="glass inline-flex h-13 items-center gap-2 rounded-full px-7 font-semibold transition-transform hover:-translate-y-0.5"
+              >
+                <Download aria-hidden className="size-5" /> Download Resume
+              </a>
+            )}
+          </div>
+          <SocialLinks socials={profile.socials} />
+        </div>
+
+        <div className="order-1 justify-self-start lg:order-2 lg:justify-self-end">
+          <div className="relative size-36 rotate-3 rounded-[2.5rem] border-4 border-background bg-brand-soft shadow-2xl sm:size-52 lg:size-72 lg:rounded-[4rem]">
+            <Image
+              src={getAvatarUrl(profile, 576)}
+              alt={`Avatar of ${profile.name}`}
+              fill
+              priority
+              unoptimized={!parseStorageUrl(profile.photo_url) || profile.avatar_style !== "photo"}
+              sizes="(min-width: 1024px) 18rem, 13rem"
+              className="rounded-[inherit] object-cover"
+            />
+            <span aria-hidden className="absolute -right-3 -bottom-3 -rotate-12 text-5xl lg:text-7xl">
+              👋
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,11 +1,82 @@
 import Link from "next/link";
+import { About, type Stat } from "@/components/sections/about";
+import { Achievements } from "@/components/sections/achievements";
+import { Contact } from "@/components/sections/contact";
+import { Footer } from "@/components/sections/footer";
+import { Hero } from "@/components/sections/hero";
+import { Projects } from "@/components/sections/projects";
+import { SiteHeader, type NavLink } from "@/components/sections/site-header";
+import { Skills } from "@/components/sections/skills";
+import { Timeline } from "@/components/sections/timeline";
+import { getPortfolio } from "@/lib/data/portfolio";
+import { getMissingEnv } from "@/lib/env";
 
-export default function Home() {
+// Rebuilt at most once a minute; dashboard saves refresh it immediately.
+export const revalidate = 60;
+
+function NotReady() {
   return (
-    <main className="grid min-h-dvh place-items-center p-8 text-center">
-      <Link href="/login" className="underline">
-        Owner login
-      </Link>
+    <main className="aurora relative grid min-h-svh place-items-center overflow-hidden px-5 text-center">
+      <div className="glass max-w-md space-y-4 rounded-3xl p-8">
+        <p aria-hidden className="text-5xl">
+          🌱
+        </p>
+        <h1 className="text-3xl font-extrabold">This portfolio is almost ready</h1>
+        <p className="text-muted-foreground">
+          Owner: run <code className="font-mono">supabase/setup.sql</code> in the Supabase SQL
+          Editor, check your keys, then reload this page in a minute.
+        </p>
+        <Link href="/login" className="inline-block font-semibold underline underline-offset-4">
+          Owner login
+        </Link>
+      </div>
     </main>
+  );
+}
+
+export default async function HomePage() {
+  // The layout shows the setup screen in this case.
+  if (getMissingEnv().length > 0) return null;
+
+  const portfolio = await getPortfolio();
+  if (!portfolio) return <NotReady />;
+
+  const { profile, skills, projects, experience, education } = portfolio;
+  const hasJourney = experience.length > 0 || education.length > 0;
+  const stats: Stat[] = [
+    { label: "Projects built", value: projects.length },
+    { label: "Skills in the toolbox", value: skills.length },
+    { label: "Achievements", value: profile.achievements.length },
+  ].filter((stat) => stat.value > 0);
+  const hasAbout = Boolean(profile.bio) || profile.fun_facts.length > 0;
+
+  const links: NavLink[] = [
+    hasAbout && { id: "about", label: "About" },
+    skills.length > 0 && { id: "skills", label: "Skills" },
+    projects.length > 0 && { id: "projects", label: "Projects" },
+    hasJourney && { id: "journey", label: "Journey" },
+    { id: "contact", label: "Contact" },
+  ].filter((link) => !!link);
+
+  return (
+    <div className="grain overflow-x-clip">
+      <a
+        href="#main"
+        className="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+      >
+        Skip to content
+      </a>
+      <SiteHeader name={profile.name} links={links} />
+      <main id="main">
+        <Hero profile={profile} />
+        {hasAbout && <About profile={profile} stats={stats} />}
+        {skills.length > 0 && <Skills skills={skills} style={profile.skills_style} />}
+        {projects.length > 0 && <Projects projects={projects} />}
+        {hasJourney && <Timeline experience={experience} education={education} />}
+        {profile.achievements.length > 0 && <Achievements achievements={profile.achievements} />}
+        <Contact profile={profile} />
+      </main>
+      <Footer name={profile.name} />
+    </div>
   );
 }

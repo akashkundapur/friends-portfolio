@@ -22,7 +22,7 @@ export function PortfolioPreview({ profile }: { profile: Profile }) {
           className="mx-auto size-20 rounded-full border-2 border-primary bg-card object-cover"
         />
         <p className="mt-3 text-2xl font-bold tracking-tight">{profile.name || "Your Name"}</p>
-        <p className="font-medium text-primary">{profile.role}</p>
+        <p className="font-medium text-accent-ink">{profile.role}</p>
         <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{profile.tagline}</p>
         <div className="mt-4 flex justify-center gap-2 text-sm font-medium">
           <span className="rounded-full bg-primary px-4 py-1.5 text-primary-foreground">Contact me</span>
@@ -42,7 +42,7 @@ export function PortfolioPreview({ profile }: { profile: Profile }) {
           ) : (
             <span className="relative grid h-12 w-40 place-items-center text-xs">
               <span className="absolute top-0 left-6 opacity-50">React</span>
-              <span className="text-base font-bold text-primary">TypeScript</span>
+              <span className="text-base font-bold text-accent-ink">TypeScript</span>
               <span className="absolute right-4 bottom-0 opacity-70">Node</span>
             </span>
           )}

@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
         ? [{ protocol: "https" as const, hostname: new URL(supabaseUrl).hostname }]
         : []),
       { protocol: "https", hostname: "api.dicebear.com" },
-      { protocol: "https", hostname: "image.thum.io" },
+      { protocol: "https", hostname: "s0.wp.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
       { protocol: "https", hostname: "cdn.jsdelivr.net" },
     ],
