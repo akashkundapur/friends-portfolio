@@ -29,7 +29,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
             aria-label={name}
             onClick={() => onChange(hex)}
             style={{ background: hex }}
-            className="grid size-10 place-items-center rounded-full ring-offset-2 ring-offset-card transition hover:scale-110 aria-checked:ring-2 aria-checked:ring-foreground"
+            className="grid size-10 place-items-center pointer-coarse:size-11 rounded-full ring-offset-2 ring-offset-card transition hover:scale-110 aria-checked:ring-2 aria-checked:ring-foreground"
           >
             {value.toLowerCase() === hex && <Check aria-hidden className="size-5 text-white drop-shadow" />}
           </button>

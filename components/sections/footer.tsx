@@ -13,13 +13,13 @@ export function Footer({ name }: { name: string }) {
           prefetch={false}
           aria-label="Edit this portfolio (owner only)"
           title="Owner login"
-          className="grid size-10 place-items-center rounded-full opacity-60 transition hover:bg-muted hover:opacity-100"
+          className="grid size-11 place-items-center rounded-full opacity-60 transition hover:bg-muted hover:opacity-100"
         >
           <span aria-hidden>✏️</span>
         </Link>
         <a
           href="#home"
-          className="glass inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium"
+          className="glass inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium"
         >
           Back to top <ArrowUp aria-hidden className="size-4" />
         </a>

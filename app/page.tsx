@@ -44,8 +44,8 @@ export default async function HomePage() {
   const { profile, skills, projects, experience, education } = portfolio;
   const hasJourney = experience.length > 0 || education.length > 0;
   const stats: Stat[] = [
-    { label: "Projects built", value: projects.length },
-    { label: "Skills in the toolbox", value: skills.length },
+    { label: "Projects", value: projects.length },
+    { label: "Skills", value: skills.length },
     { label: "Achievements", value: profile.achievements.length },
   ].filter((stat) => stat.value > 0);
   const hasAbout = Boolean(profile.bio) || profile.fun_facts.length > 0;

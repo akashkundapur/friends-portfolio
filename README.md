@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio template
 
-## Getting Started
+A personal portfolio you can edit from a dashboard: no code, no JSON. Fork it, connect your own
+free Supabase project, deploy on Vercel, and you have a site that anyone can view but only you can edit.
 
-First, run the development server:
+- **Public site:** hero, about with flip cards, skills (cards or a 3D tag sphere), projects, experience
+  and education timeline, a scrolling banner, contact form. Dark and light themes tinted by your accent colour.
+- **Owner dashboard** (`/dashboard`): edit everything, reorder by dragging, upload your photo, project
+  pictures and resume, preview colours live, export and import a backup.
+- **Login:** email magic link, for one owner email only. No passwords.
+- **Free to run:** Next.js on Vercel Hobby, Supabase free plan.
+
+## Quick start (on your computer)
+
+You need [Node.js](https://nodejs.org) 20 or newer.
 
 ```bash
+npm install
+cp .env.example .env.local      # Windows PowerShell: Copy-Item .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Until the settings in `.env.local` are filled in, the site shows a
+friendly page listing exactly what is missing and where to find it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 1. Create the database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor → New query**, paste all of [`supabase/setup.sql`](supabase/setup.sql),
+   **change the email on line 1 to yours**, and click **Run**.
 
-## Learn More
+It is safe to run again. It never overwrites content you have edited.
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Fill in `.env.local`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Name | Where to get it |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → **Connect** button at the top → Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → **Settings → API Keys** → publishable (or legacy `anon`) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Same page → secret (or legacy `service_role`) key. **Keep it private** |
+| `OWNER_EMAIL` | The same email as line 1 of `setup.sql` |
+| `CRON_SECRET` | Any long random text: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Optional: `GMAIL_USER` + `GMAIL_APP_PASSWORD` (contact form emails), `GITHUB_TOKEN`
+(contribution heatmap), `NEXT_PUBLIC_SITE_URL` (detected automatically on Vercel).
 
-## Deploy on Vercel
+### 3. Allow the login link
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+In Supabase, open **Authentication → URL Configuration**:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Site URL:** `http://localhost:3000` (your Vercel address once deployed)
+- **Redirect URLs:** add `http://localhost:3000/auth/callback`
+  (and `https://your-site.vercel.app/auth/callback` once deployed)
+
+### 4. Log in and edit
+
+Go to <http://localhost:3000/login>, enter your email, and open the emailed link **in the same
+browser**. After your first login, switch off **Authentication → Sign In / Providers → Allow new
+users to sign up**.
+
+## Deploying to Vercel
+
+1. Fork this repository on GitHub.
+2. At [vercel.com/new](https://vercel.com/new), import your fork.
+3. Add the same environment variables as above, then **Deploy**.
+4. In Supabase, set the **Site URL** to your Vercel address and add its `/auth/callback` to the
+   Redirect URLs. Changing environment variables later needs a **Redeploy**.
+
+To get future updates from the template, press **Sync fork** on GitHub. Vercel redeploys automatically.
+
+## How it is built
+
+| Part | Where |
+|---|---|
+| Database, security rules, starter content | `supabase/setup.sql` |
+| Public page | `app/page.tsx`, `components/sections/` |
+| Dashboard | `app/dashboard/`, `components/dashboard/` |
+| Owner-only login | `app/login/`, `app/auth/callback/`, `proxy.ts`, `lib/auth.ts` |
+| Accent colour into theme | `lib/theme/accent.ts`, `app/globals.css` |
+| Settings checks | `lib/env.ts`, `components/setup-screen.tsx` |
+
+**Security model.** Everyone can read the public tables. Only the signed-in user whose email equals the
+owner email stored in the database can write (Row Level Security). The database also refuses to create
+any account except the owner's and blanks all passwords, so the emailed link is the only way in.
+
+## Commands
+
+```bash
+npm run dev        # develop at http://localhost:3000
+npm run build      # production build
+npm run lint       # check the code
+npm run typecheck  # check the types
+```

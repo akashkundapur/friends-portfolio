@@ -5,6 +5,14 @@ import type { Education, Experience } from "@/lib/types";
 
 type Entry = { id: string; title: string; subtitle: string; when: string; body: string };
 
+/** Each line the owner typed is one bullet. A leading "-" or "•" they added is dropped. */
+function bulletLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*[-*•–]\s*/, "").trim())
+    .filter(Boolean);
+}
+
 function Track({
   heading,
   icon: Icon,
@@ -37,7 +45,13 @@ function Track({
                 {entry.when && <p className="text-sm font-medium text-accent-ink">{entry.when}</p>}
                 <h4 className="font-heading text-xl font-bold">{entry.title}</h4>
                 {entry.subtitle && <p className="text-muted-foreground">{entry.subtitle}</p>}
-                {entry.body && <p className="pt-1 leading-relaxed whitespace-pre-line">{entry.body}</p>}
+                {bulletLines(entry.body).length > 0 && (
+                  <ul className="list-disc space-y-1.5 pt-2 pl-5 leading-relaxed marker:text-accent-ink">
+                    {bulletLines(entry.body).map((line, index) => (
+                      <li key={index}>{line}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </li>
           ))}

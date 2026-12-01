@@ -110,10 +110,10 @@ export function OnboardingWizard({ profile }: { profile: Profile }) {
 
           {last && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Button type="button" size="lg" className="h-14" disabled={pending} onClick={() => finish(true)}>
+              <Button type="button" size="lg" className="h-14 pointer-coarse:h-14" disabled={pending} onClick={() => finish(true)}>
                 <GitHubIcon aria-hidden /> Import from GitHub
               </Button>
-              <Button type="button" size="lg" variant="outline" className="h-14" disabled={pending} onClick={() => finish(false)}>
+              <Button type="button" size="lg" variant="outline" className="h-14 pointer-coarse:h-14" disabled={pending} onClick={() => finish(false)}>
                 <PartyPopper aria-hidden /> Finish
               </Button>
             </div>

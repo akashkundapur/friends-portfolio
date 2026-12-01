@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import type * as z from "zod";
 import { ListField, SubmitButton, TextField } from "@/components/dashboard/form-fields";
@@ -13,7 +14,14 @@ import type { Profile } from "@/lib/types";
 
 type Values = z.input<typeof profileSchema>;
 
-export function ProfileForm({ profile }: { profile: Profile }) {
+export function ProfileForm({
+  profile,
+  afterAbout,
+}: {
+  profile: Profile;
+  /** Rendered between "About you" and "Social links" (the resume upload saves on its own). */
+  afterAbout?: ReactNode;
+}) {
   const { pending, run } = useAction();
   const form = useForm<Values>({
     resolver: zodResolver(profileSchema),
@@ -44,7 +52,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       // Send what was typed; the server runs the same schema and tidies it.
       onSubmit={form.handleSubmit(() => run(() => saveProfile(form.getValues())))}
     >
-      <Panel title="About you">
+      <Panel id="about-you" title="About you">
         <FieldGroup>
           <TextField control={control} name="name" label="Name" placeholder="Priya Sharma" />
           <TextField control={control} name="role" label="Role" placeholder="Full-Stack Developer" help="Shown with a typing effect under your name." />
@@ -54,24 +62,42 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         </FieldGroup>
       </Panel>
 
-      <Panel title="Fun facts & achievements">
-        <FieldGroup>
-          <ListField control={control} name="fun_facts" label="Fun facts" addLabel="Add a fun fact" placeholder="I can solve a Rubik's cube in a minute" help="Shown as flip cards." />
-          <ListField control={control} name="achievements" label="Achievements" addLabel="Add an achievement" placeholder="Hackathon winner 🏆" help="Shown in a scrolling banner." />
-        </FieldGroup>
-      </Panel>
+      {afterAbout}
 
-      <Panel title="Social links" description="Leave any of these empty to hide it.">
+      <Panel
+        id="social-links"
+        title="Social links"
+        description="Paste the link to each profile. Icons appear on your site for the ones you fill in; leave a box empty to hide it."
+      >
         <FieldGroup>
-          <TextField control={control} name="socials.github" label="GitHub" placeholder="https://github.com/you" />
-          <TextField control={control} name="socials.linkedin" label="LinkedIn" placeholder="https://linkedin.com/in/you" />
-          <TextField control={control} name="socials.x" label="X (Twitter)" placeholder="https://x.com/you" />
-          <TextField control={control} name="socials.instagram" label="Instagram" placeholder="https://instagram.com/you" />
+          <TextField control={control} name="socials.github" label="GitHub" placeholder="https://github.com/your-username" />
+          <TextField control={control} name="socials.linkedin" label="LinkedIn" placeholder="https://linkedin.com/in/your-name" />
+          <TextField control={control} name="socials.x" label="X (Twitter)" placeholder="https://x.com/your-handle" />
+          <TextField control={control} name="socials.instagram" label="Instagram" placeholder="https://instagram.com/your-handle" />
           <TextField control={control} name="socials.website" label="Website" placeholder="https://your-site.com" />
         </FieldGroup>
       </Panel>
 
-      <SubmitButton pending={pending}>Save profile</SubmitButton>
+      <Panel
+        id="fun-facts"
+        title="Fun facts"
+        description="Little things about you. Each one becomes a card in the About section that flips over when someone taps it."
+      >
+        <ListField control={control} name="fun_facts" label="Your fun facts" addLabel="Add a fun fact" placeholder="I can solve a Rubik's cube in a minute" />
+      </Panel>
+
+      <Panel
+        id="banner"
+        title="Scrolling banner"
+        description="The coloured strip that slides across your site. Use it for wins, awards or short slogans."
+      >
+        <ListField control={control} name="achievements" label="Banner text" addLabel="Add banner text" placeholder="Hackathon winner 🏆" help="One item per line. They scroll right to left, one after another." />
+      </Panel>
+
+      {/* Stays in view while scrolling this long page, above the phone's bottom bar. */}
+      <div className="sticky bottom-24 z-10 flex justify-end md:bottom-4 [&>button]:shadow-xl [&>button]:shadow-black/30">
+        <SubmitButton pending={pending}>Save profile</SubmitButton>
+      </div>
     </form>
   );
 }

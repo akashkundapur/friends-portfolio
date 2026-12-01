@@ -5,7 +5,7 @@ export default function ProjectsPage() {
     <CollectionPage
       table="projects"
       title="Projects"
-      description="The things you have built. Drag to reorder."
+      description="Tap the pencil on a project to change its picture, live link, code link and tags. Drag to reorder."
     />
   );
 }

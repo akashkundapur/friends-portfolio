@@ -21,16 +21,19 @@ export function PageHeader({
 }
 
 export function Panel({
+  id,
   title,
   description,
   children,
 }: {
+  /** Lets other pages and jump links point straight at this panel. */
+  id?: string;
   title?: string;
   description?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-5">
+    <section id={id} className="scroll-mt-6 space-y-4 rounded-2xl border bg-card p-5">
       {title && (
         <div className="space-y-1">
           <h2 className="font-semibold">{title}</h2>

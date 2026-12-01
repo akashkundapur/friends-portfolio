@@ -11,7 +11,7 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Switch between dark and light theme"
-      className="grid size-9 place-items-center rounded-full transition-colors hover:bg-muted"
+      className="grid size-11 place-items-center rounded-full transition-colors hover:bg-muted md:size-9"
     >
       {/* Both icons render; CSS picks one, so the server and browser always agree. */}
       <Sun aria-hidden className="hidden size-4 dark:block" />

@@ -15,18 +15,19 @@ function resumeLink(profile: Profile): string | null {
 
 export function Hero({ profile }: { profile: Profile }) {
   const resume = resumeLink(profile);
-  // Long names get a smaller size so a single word never overflows a phone.
+  // Size the name from its longest word (a letter is about 0.55em wide), so the word
+  // always fits its line and a two-word name stays on two lines.
   const longestWord = Math.max(...profile.name.split(/\s+/).map((word) => word.length));
-  const nameSize =
-    longestWord > 11
-      ? "text-[clamp(2.25rem,8.5vw,6rem)]"
-      : "text-[clamp(3.25rem,13vw,9.5rem)]";
+  const nameSize = `clamp(2.25rem, ${Math.min(13, 88 / (longestWord * 0.55)).toFixed(2)}vw, 7rem)`;
 
   return (
     <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
         <div className="order-2 min-w-0 space-y-7 lg:order-1">
-          <h1 className={`${nameSize} leading-[0.88] font-extrabold tracking-[-0.045em] break-words`}>
+          <h1
+            style={{ fontSize: nameSize }}
+            className="leading-[0.9] font-extrabold tracking-[-0.04em]"
+          >
             {profile.name}
           </h1>
           <div className="space-y-3">

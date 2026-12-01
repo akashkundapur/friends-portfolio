@@ -39,7 +39,7 @@ function Row({ id, label, children }: { id: string; label: string; children: Rea
         {...attributes}
         {...listeners}
         aria-label={`Reorder ${label}`}
-        className="cursor-grab touch-none rounded-md p-1 text-muted-foreground hover:text-foreground active:cursor-grabbing"
+        className="cursor-grab touch-none rounded-md p-1 pointer-coarse:p-3 text-muted-foreground hover:text-foreground active:cursor-grabbing"
       >
         <GripVertical aria-hidden className="size-5" />
       </button>

@@ -6,31 +6,40 @@ import type { Profile } from "@/lib/types";
 export type Stat = { label: string; value: number };
 
 export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
+  const hasBio = Boolean(profile.bio);
+
   return (
-    <Section
-      id="about"
-      title="About me"
-      aside={
-        profile.location && (
-          <p className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
-            <MapPin aria-hidden className="size-4 text-accent-ink" />
-            {profile.location}
-          </p>
-        )
-      }
-    >
-      <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
-        {profile.bio && (
-          <p className="max-w-2xl text-xl leading-relaxed text-pretty whitespace-pre-line sm:text-2xl">
-            {profile.bio}
-          </p>
+    <Section id="about" title="About me">
+      {/* Both columns are centred against each other, so a short bio and a tall stat block
+          (or the reverse) always sit level instead of hanging from the top. */}
+      <div
+        className={`grid items-center gap-10 lg:gap-16 ${hasBio && stats.length > 0 ? "lg:grid-cols-2" : ""}`}
+      >
+        {(hasBio || profile.location) && (
+          <div className="space-y-6">
+            {profile.location && (
+              <p className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
+                <MapPin aria-hidden className="size-4 text-accent-ink" />
+                {profile.location}
+              </p>
+            )}
+            {hasBio && (
+              <p className="max-w-xl text-xl leading-relaxed text-pretty whitespace-pre-line sm:text-2xl">
+                {profile.bio}
+              </p>
+            )}
+          </div>
         )}
+
         {stats.length > 0 && (
-          <dl className="flex flex-wrap content-start gap-x-10 gap-y-6 lg:flex-col">
+          <dl className="grid grid-cols-3 gap-3 sm:gap-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-muted-foreground">{stat.label}</dt>
-                <dd className="font-heading text-6xl font-extrabold text-accent-ink tabular-nums">
+              <div
+                key={stat.label}
+                className="glass flex flex-col-reverse items-center justify-center gap-1 rounded-3xl px-2 py-7 text-center sm:py-10"
+              >
+                <dt className="text-xs text-muted-foreground sm:text-sm">{stat.label}</dt>
+                <dd className="font-heading text-4xl font-extrabold text-accent-ink tabular-nums sm:text-6xl">
                   {stat.value}
                 </dd>
               </div>
@@ -40,7 +49,7 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
       </div>
 
       {profile.fun_facts.length > 0 && (
-        <div className="mt-14">
+        <div className="mt-16">
           <h3 className="mb-5 text-2xl font-bold">Fun facts</h3>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {profile.fun_facts.map((fact, index) => (

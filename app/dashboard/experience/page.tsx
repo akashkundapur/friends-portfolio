@@ -5,7 +5,7 @@ export default function ExperiencePage() {
     <CollectionPage
       table="experience"
       title="Experience"
-      description="Your timeline. Put the newest first, then drag to fine-tune."
+      description="Your timeline. Tap the pencil to edit; each line of the description becomes a bullet point."
     />
   );
 }
