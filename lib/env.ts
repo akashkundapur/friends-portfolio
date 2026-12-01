@@ -14,7 +14,7 @@ export const ENV_VARS: EnvVarInfo[] = [
     name: "NEXT_PUBLIC_SUPABASE_URL",
     required: true,
     what: "The address of your Supabase project.",
-    where: "Supabase → Project Settings → Data API → Project URL",
+    where: "Supabase → your project → “Connect” button at the top → Project URL",
   },
   {
     name: "NEXT_PUBLIC_SUPABASE_ANON_KEY",
