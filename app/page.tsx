@@ -14,8 +14,9 @@ import { SiteHeader, type NavLink } from "@/components/sections/site-header";
 import { Skills } from "@/components/sections/skills";
 import { Timeline } from "@/components/sections/timeline";
 import { getPortfolio } from "@/lib/data/portfolio";
-import { getMissingEnv } from "@/lib/env";
+import { getMissingEnv, getSiteUrl } from "@/lib/env";
 import { getGithubSummary } from "@/lib/github/summary";
+import { describe, displayName, jsonForScript } from "@/lib/seo";
 
 // Rebuilt at most once a minute; dashboard saves refresh it immediately.
 export const revalidate = 60;
@@ -67,8 +68,28 @@ export default async function HomePage() {
     { id: "contact", label: "Contact" },
   ].filter((link) => !!link);
 
+  const webLinks = Object.values(profile.socials).filter((url): url is string =>
+    /^https?:\/\//i.test(url ?? ""),
+  );
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: displayName(profile),
+    jobTitle: profile.role || undefined,
+    description: describe(profile),
+    url: getSiteUrl(),
+    image: profile.photo_url ?? undefined,
+    homeLocation: profile.location ? { "@type": "Place", name: profile.location } : undefined,
+    sameAs: webLinks.length > 0 ? webLinks : undefined,
+  };
+
   return (
     <div className="grain overflow-x-clip">
+      {/* "<" is escaped so nothing in the data can close the script tag early. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonForScript(structuredData) }}
+      />
       <LoadingScreen name={profile.name} />
       <SmoothScroll />
       <CustomCursor />

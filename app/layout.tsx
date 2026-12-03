@@ -5,22 +5,37 @@ import { SetupScreen } from "@/components/setup-screen";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getPublicProfile } from "@/lib/data/portfolio";
-import { getMissingEnv, getMissingOptionalEnv } from "@/lib/env";
+import { getMissingEnv, getMissingOptionalEnv, getSiteUrl } from "@/lib/env";
+import { describe, displayName } from "@/lib/seo";
 import { accentToCssVars } from "@/lib/theme/accent";
 import "./globals.css";
 
 const body = Figtree({ variable: "--font-body", subsets: ["latin"] });
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "A personal portfolio.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getPublicProfile();
+  const name = displayName(profile);
+  const title = profile?.role ? `${name} | ${profile.role}` : name;
+  const description = describe(profile);
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: { default: title, template: `%s | ${name}` },
+    description,
+    applicationName: name,
+    authors: [{ name }],
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: name, title, description, url: "/" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+export async function generateViewport(): Promise<Viewport> {
+  const profile = await getPublicProfile();
+  // Tints the browser's address bar on phones with the owner's colour.
+  return { width: "device-width", initialScale: 1, themeColor: profile?.accent_color };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const missing = getMissingEnv();

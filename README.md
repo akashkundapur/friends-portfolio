@@ -5,6 +5,8 @@ only you can log in and change it. It runs on free plans (Vercel + Supabase) and
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvanshul22%2Ffriends-portfolio&project-name=my-portfolio&repository-name=my-portfolio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,OWNER_EMAIL,CRON_SECRET&envDescription=Copy%20these%20from%20your%20Supabase%20project.%20OWNER_EMAIL%20is%20your%20own%20email.&envLink=https%3A%2F%2Fgithub.com%2Fvanshul22%2Ffriends-portfolio%23step-4-copy-your-supabase-keys)
 
+> 🤝 **New to this? Read [SETUP-GUIDE.md](SETUP-GUIDE.md)**, a friendlier walkthrough with a "you should see…" line at every step.
+
 > **The button above is the quick path, but prefer the steps below.** The button makes a *copy* of this
 > repository that can no longer receive template updates. Following **Steps 1–7** (fork, then import
 > your fork) keeps the **Sync fork** button working.
