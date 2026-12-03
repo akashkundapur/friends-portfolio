@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPublicProfile } from "@/lib/data/portfolio";
+import { DISPLAY_FONT_NAME, loadDisplayFont } from "@/app/og-font";
 import { displayName } from "@/lib/seo";
 import { accentToCssVars } from "@/lib/theme/accent";
 
@@ -11,6 +12,7 @@ export const revalidate = 3600;
 export default async function Icon() {
   const profile = await getPublicProfile();
   const accent = profile?.accent_color ?? "#7c5cff";
+  const font = await loadDisplayFont();
 
   return new ImageResponse(
     (
@@ -24,6 +26,7 @@ export default async function Icon() {
           borderRadius: 16,
           background: accent,
           color: accentToCssVars(accent)["--primary-foreground"],
+          fontFamily: DISPLAY_FONT_NAME,
           fontSize: 42,
           fontWeight: 800,
         }}
@@ -31,6 +34,6 @@ export default async function Icon() {
         {displayName(profile).charAt(0).toUpperCase()}
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: DISPLAY_FONT_NAME, data: font, weight: 800, style: "normal" }] },
   );
 }

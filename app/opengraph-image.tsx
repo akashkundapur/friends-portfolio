@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPublicProfile } from "@/lib/data/portfolio";
+import { DISPLAY_FONT_NAME, loadDisplayFont } from "@/app/og-font";
 import { darken, describe, displayName, loadAvatarForImage } from "@/lib/seo";
 import { accentToCssVars } from "@/lib/theme/accent";
 
@@ -18,6 +19,7 @@ export default async function OpenGraphImage() {
   const avatar = profile ? await loadAvatarForImage(profile) : null;
   const tagline = describe(profile);
   const onAccent = accentToCssVars(accent)["--primary-foreground"];
+  const font = await loadDisplayFont();
 
   return new ImageResponse(
     (
@@ -35,11 +37,11 @@ export default async function OpenGraphImage() {
       >
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 700 }}>
           <div style={{ display: "flex", width: 84, height: 10, borderRadius: 5, background: accent, marginBottom: 36 }} />
-          <div style={{ display: "flex", fontSize: name.length > 18 ? 76 : 96, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
+          <div style={{ display: "flex", fontFamily: DISPLAY_FONT_NAME, fontSize: name.length > 18 ? 76 : 96, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
             {name}
           </div>
           {profile?.role ? (
-            <div style={{ display: "flex", fontSize: 40, fontWeight: 700, marginTop: 22, color: accent }}>{profile.role}</div>
+            <div style={{ display: "flex", fontFamily: DISPLAY_FONT_NAME, fontSize: 40, fontWeight: 800, marginTop: 22, color: accent }}>{profile.role}</div>
           ) : null}
           <div style={{ display: "flex", fontSize: 28, marginTop: 24, color: "#a9a6b8", lineHeight: 1.35 }}>{tagline}</div>
         </div>
@@ -60,13 +62,13 @@ export default async function OpenGraphImage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} width={260} height={260} alt="" style={{ borderRadius: 52 }} />
           ) : (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 220, height: 220, borderRadius: 110, background: accent, color: onAccent, fontSize: 130, fontWeight: 800 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 220, height: 220, borderRadius: 110, background: accent, color: onAccent, fontFamily: DISPLAY_FONT_NAME, fontSize: 130, fontWeight: 800 }}>
               {initial}
             </div>
           )}
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: DISPLAY_FONT_NAME, data: font, weight: 800, style: "normal" }] },
   );
 }
