@@ -25,7 +25,13 @@ export function TextField<T extends FieldValues>({
   help,
   multiline,
   ...inputProps
-}: BaseProps<T> & { multiline?: boolean; placeholder?: string; type?: string; maxLength?: number }) {
+}: BaseProps<T> & {
+  multiline?: boolean;
+  placeholder?: string;
+  type?: string;
+  maxLength?: number;
+  autoComplete?: string;
+}) {
   const { field, fieldState } = useController({ control, name });
   const id = useId();
   const Control = multiline ? Textarea : Input;

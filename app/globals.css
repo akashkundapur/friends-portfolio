@@ -252,3 +252,163 @@
     display: none;
   }
 }
+
+/* ── Motion ──────────────────────────────────────────────────────────────────
+   Most of this is plain CSS, so it runs without JavaScript, never hides content
+   from search engines, and stays out of the way of the first paint. */
+
+/* Hero name: each word rises out of a mask, one after another. */
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+.reveal-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.reveal-word > span {
+  display: inline-block;
+  animation: rise 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 110ms + 120ms) both;
+}
+
+/* Role line: typed out from the left, with a blinking caret. */
+@keyframes typing {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -0.3em 0 0);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.typed {
+  display: inline-block;
+  animation: typing var(--type-ms, 1800ms) steps(var(--chars, 12)) 900ms both;
+}
+.typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.1em;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.1em;
+  background: var(--brand);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes sticker-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-12deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(-4deg);
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes orb-drift {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(5%, 4%, 0) scale(1.12);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.page-in {
+  animation: page-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Loading screen. If scripts never run, it still lets go after five seconds. */
+@keyframes loader-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.loader {
+  animation: loader-fallback 0.4s ease 5s forwards;
+}
+.loader[data-done="true"] {
+  animation: none;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+/* Scroll reveals. Blocks below the fold start hidden (set by script) and ease in. */
+[data-reveal] {
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(32px);
+}
+.ring-arc {
+  stroke-dashoffset: var(--offset);
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+}
+[data-reveal="pending"] .ring-arc {
+  stroke-dashoffset: var(--circ);
+}
+
+/* Project cards: tilt toward the pointer, with a light that follows it. */
+.tilt {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.spotlight {
+  position: relative;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--brand) 30%, transparent),
+    transparent 65%
+  );
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* The custom cursor replaces the system one (text fields keep theirs). */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+html.custom-cursor input,
+html.custom-cursor textarea {
+  cursor: text !important;
+}

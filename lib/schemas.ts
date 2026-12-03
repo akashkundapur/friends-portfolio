@@ -158,7 +158,7 @@ export const contactSchema = z.object({
     .min(10, "Write at least 10 characters")
     .max(5000, "Keep this under 5000 characters"),
   /** Honeypot: hidden from people, so anything typed here came from a bot. */
-  website: z.string().max(200),
+  trap: z.string().max(200),
 });
 
 // ── Backup import ────────────────────────────────────────────────────────────
