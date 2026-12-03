@@ -61,19 +61,22 @@ export function ownerEmail({ visitor, brand }: ContactEmailInput) {
   return { subject: `New message: ${subject}`, html, text };
 }
 
-/** A short thank-you for the visitor, so they know it arrived. */
-export function visitorEmail({ visitor, brand }: ContactEmailInput) {
-  const subject = visitor.subject.replace(/[\r\n]+/g, " ");
+/**
+ * A short, fixed thank-you for the visitor so they know it arrived.
+ *
+ * It deliberately takes NOTHING the visitor typed. The address is unverified, so anyone could
+ * enter somebody else's address; if this email repeated their name, subject or message, the
+ * form could be used to send abusive or phishing text to strangers from the owner's Gmail.
+ */
+export function visitorEmail({ brand }: Pick<ContactEmailInput, "brand">) {
   const html = layout(
     brand,
-    `Thanks for your message, ${escapeHtml(visitor.name.split(" ")[0])}!`,
-    `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;">I got your message about <strong>${escapeHtml(subject)}</strong> and will reply as soon as I can.</p>
-     <p style="margin:0 0 22px;font-size:15px;line-height:1.6;">For your records, here is what you sent:</p>
-     <div style="margin:0 0 24px;padding:16px 18px;background:#f7f6fb;border-radius:6px;font-size:14px;line-height:1.6;color:#4a4658;white-space:pre-wrap;">${escapeHtml(visitor.message)}</div>
+    "Thanks for reaching out!",
+    `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Your message arrived safely, and I will reply as soon as I can.</p>
      <p style="margin:0 0 8px;font-size:15px;">Talk soon,<br><strong>${escapeHtml(brand.name)}</strong></p>`,
-    "You are receiving this because this email address was entered in a contact form. If that wasn't you, you can ignore this message.",
+    "You are receiving this because this email address was entered in a contact form on my portfolio. If that wasn't you, you can ignore this message; nothing else will be sent.",
   );
 
-  const text = `Hi ${visitor.name},\n\nThanks for your message about "${subject}". I'll reply as soon as I can.\n\nWhat you sent:\n${visitor.message}\n\n${brand.name}\n\n(You are receiving this because your address was entered in a contact form. If that wasn't you, please ignore this email.)`;
-  return { subject: `Thanks for reaching out, ${visitor.name.split(" ")[0]}`, html, text };
+  const text = `Thanks for reaching out!\n\nYour message arrived safely, and I will reply as soon as I can.\n\nTalk soon,\n${brand.name}\n\n(You are receiving this because this email address was entered in a contact form on my portfolio. If that wasn't you, please ignore this email.)`;
+  return { subject: "Thanks for reaching out", html, text };
 }

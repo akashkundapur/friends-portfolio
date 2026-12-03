@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hashIp, isRateLimited, RATE_LIMIT } from "@/lib/contact/rate-limit";
+import { emailsPaused, hashIp, RATE_LIMIT, saveWithinLimit } from "@/lib/contact/rate-limit";
 import { ownerEmail, visitorEmail } from "@/lib/email/templates";
 import type { Mail } from "@/lib/email/send";
 import { contactSchema } from "@/lib/schemas";
@@ -21,8 +21,8 @@ type Dependencies = {
 const THANKS = "Thanks! Your message is on its way. You'll get a reply by email.";
 
 /**
- * The whole contact flow, in order: check the input, drop bots, apply the rate limit,
- * save the message, then try to send emails. Saving comes first and never depends on email.
+ * The whole contact flow, in order: check the input, drop bots, save the message within the
+ * visitor's rate limit, then try to send emails. Saving never depends on email.
  */
 export async function submitContact(input: unknown, deps: Dependencies): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(input);
@@ -34,8 +34,21 @@ export async function submitContact(input: unknown, deps: Dependencies): Promise
   // The hidden field is invisible to people. Pretend it worked so bots learn nothing.
   if (visitor.trap) return { ok: true, message: THANKS };
 
-  const ipHash = hashIp(deps.ip);
-  if (await isRateLimited(deps.db, ipHash)) {
+  let outcome: "saved" | "limited";
+  try {
+    outcome = await saveWithinLimit(deps.db, {
+      name: visitor.name,
+      email: visitor.email,
+      subject: visitor.subject,
+      message: visitor.message,
+      ip_hash: hashIp(deps.ip),
+    });
+  } catch (error) {
+    console.error("[contact] could not save:", error instanceof Error ? error.message : error);
+    return { ok: false, message: "Sorry, your message couldn't be saved. Please try again in a moment." };
+  }
+
+  if (outcome === "limited") {
     const minutes = RATE_LIMIT.windowMs / 60_000;
     return {
       ok: false,
@@ -43,29 +56,19 @@ export async function submitContact(input: unknown, deps: Dependencies): Promise
     };
   }
 
-  const { error } = await deps.db.from("contact_messages").insert({
-    name: visitor.name,
-    email: visitor.email,
-    subject: visitor.subject,
-    message: visitor.message,
-    ip_hash: ipHash,
-  });
-  if (error) {
-    console.error("[contact] could not save:", error.message);
-    return { ok: false, message: "Sorry, your message couldn't be saved. Please try again in a moment." };
-  }
+  // Email is a bonus: the message is safe in the dashboard even if every send fails or is held back.
+  if (await emailsPaused(deps.db)) return { ok: true, message: THANKS };
 
-  // Email is a bonus: the message is safe in the dashboard even if every send fails.
   const { data: profile } = await deps.db
     .from("profile")
     .select("name, contact_email, accent_color")
     .eq("id", 1)
     .maybeSingle();
   const brand = { name: profile?.name || "Portfolio", accent: profile?.accent_color || "#7c5cff" };
-  const content = { visitor, brand };
 
-  const toOwner = ownerEmail(content);
-  const toVisitor = visitorEmail(content);
+  const toOwner = ownerEmail({ visitor, brand });
+  // Fixed wording only: see visitorEmail for why nothing the visitor typed may appear in it.
+  const toVisitor = visitorEmail({ brand });
   await Promise.allSettled([
     deps.send({
       ...toOwner,

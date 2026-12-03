@@ -7,12 +7,24 @@ import type { Database } from "@/lib/types";
 export const RATE_LIMIT = { max: 3, windowMs: 10 * 60 * 1000 };
 
 /**
- * The visitor's address as set by the hosting platform. Vercel puts the real one first in
- * x-forwarded-for; anything a visitor sends themselves is added after it, so take the first.
+ * A backstop for everybody together: past this many messages in an hour, new ones are still
+ * saved (so a real person is never turned away) but no more emails are sent. It stops a flood
+ * from many addresses burning through the owner's Gmail allowance or inbox.
+ */
+export const GLOBAL_EMAIL_CAP = { max: 20, windowMs: 60 * 60 * 1000 };
+
+/**
+ * The visitor's address, from the headers the hosting platform sets itself.
+ *
+ * On Vercel, `x-vercel-forwarded-for` and `x-real-ip` come from Vercel's edge and cannot be
+ * forged by the visitor, and Vercel also overwrites `x-forwarded-for` rather than appending to
+ * it. We prefer those, and only fall back to `x-forwarded-for` (first entry) elsewhere, e.g.
+ * when running on your own computer. Behind some other proxy that passes a visitor's own
+ * `x-forwarded-for` through, this could be forged: the global cap above is the backstop.
  */
 export function getClientIp(headers: Pick<Headers, "get">): string | null {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip")?.trim() || null;
+  const trusted = headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip")?.trim();
+  return trusted || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
 }
 
 /**
@@ -33,19 +45,50 @@ export function hashIp(ip: string | null): string {
     .digest("hex");
 }
 
-/** True when this visitor has already used up their messages for the current window. */
-export async function isRateLimited(
+type NewMessage = Database["public"]["Tables"]["contact_messages"]["Insert"] & { ip_hash: string };
+
+/**
+ * Saves a message only if its sender is within the limit, without a race.
+ *
+ * Checking first and saving after would let a burst of simultaneous requests all pass the
+ * check. So we save first, then count the sender's messages in the window up to and including
+ * this one. Every request ends up with a distinct place in that order, so only the first
+ * `max` survive; any beyond it removes its own row and reports "limited".
+ */
+export async function saveWithinLimit(
   db: SupabaseClient<Database>,
-  ipHash: string,
-  now: number = Date.now(),
-): Promise<boolean> {
-  const since = new Date(now - RATE_LIMIT.windowMs).toISOString();
+  message: NewMessage,
+): Promise<"saved" | "limited"> {
+  const { data, error } = await db.from("contact_messages").insert(message).select("id, created_at").single();
+  if (error || !data) throw new Error(error?.message ?? "the message could not be saved");
+
+  const since = new Date(new Date(data.created_at).getTime() - RATE_LIMIT.windowMs).toISOString();
+  const { count, error: countError } = await db
+    .from("contact_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", message.ip_hash)
+    .gte("created_at", since)
+    .lte("created_at", data.created_at);
+
+  if (countError) {
+    await db.from("contact_messages").delete().eq("id", data.id);
+    throw new Error(countError.message);
+  }
+  if ((count ?? 0) > RATE_LIMIT.max) {
+    await db.from("contact_messages").delete().eq("id", data.id);
+    return "limited";
+  }
+  return "saved";
+}
+
+/** True when so many messages arrived in the last hour that emailing each one would be unsafe. */
+export async function emailsPaused(db: SupabaseClient<Database>, now: number = Date.now()): Promise<boolean> {
+  const since = new Date(now - GLOBAL_EMAIL_CAP.windowMs).toISOString();
   const { count, error } = await db
     .from("contact_messages")
     .select("id", { count: "exact", head: true })
-    .eq("ip_hash", ipHash)
     .gte("created_at", since);
 
-  if (error) throw new Error(error.message);
-  return (count ?? 0) >= RATE_LIMIT.max;
+  // If we can't tell, hold the emails back: the message is safe in the dashboard either way.
+  return error ? true : (count ?? 0) > GLOBAL_EMAIL_CAP.max;
 }
