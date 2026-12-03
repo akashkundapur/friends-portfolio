@@ -51,9 +51,16 @@ type NewMessage = Database["public"]["Tables"]["contact_messages"]["Insert"] & {
  * Saves a message only if its sender is within the limit, without a race.
  *
  * Checking first and saving after would let a burst of simultaneous requests all pass the
- * check. So we save first, then count the sender's messages in the window up to and including
- * this one. Every request ends up with a distinct place in that order, so only the first
- * `max` survive; any beyond it removes its own row and reports "limited".
+ * check. So we save first, then count ALL of the sender's messages from the window onward
+ * (including any that arrived just after ours), and remove our own row if there are too many.
+ *
+ * Why this can't be beaten: a request only counts after its own row is saved. If two requests
+ * overlap, whichever counts second must see the first one's row, so the two can never both
+ * miss each other. Therefore the rows that survive never add up to more than the limit.
+ * (We deliberately don't try to rank requests by timestamp: Postgres stamps a row with when
+ * its transaction started, which need not match the order rows became visible.)
+ * The price is that a burst of simultaneous messages can reject each other, which is fine
+ * for a contact form: someone sending that fast is not a person.
  */
 export async function saveWithinLimit(
   db: SupabaseClient<Database>,
@@ -67,8 +74,7 @@ export async function saveWithinLimit(
     .from("contact_messages")
     .select("id", { count: "exact", head: true })
     .eq("ip_hash", message.ip_hash)
-    .gte("created_at", since)
-    .lte("created_at", data.created_at);
+    .gte("created_at", since);
 
   if (countError) {
     await db.from("contact_messages").delete().eq("id", data.id);
