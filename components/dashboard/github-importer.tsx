@@ -118,7 +118,7 @@ export function GithubImporter({
       {importedIds.length > 0 && (
         <Panel
           title="Keep imported projects up to date"
-          description={`${importedIds.length} ${importedIds.length === 1 ? "project is" : "projects are"} linked to GitHub. Syncing refreshes star counts and, by default, keeps anything you edited by hand.`}
+          description={`${importedIds.length} ${importedIds.length === 1 ? "project is" : "projects are"} linked to GitHub. Syncing refreshes star counts and anything you haven't edited, and keeps the parts you changed by hand.`}
         >
           <div className="flex flex-wrap items-center gap-4">
             <Button size="lg" disabled={pending} onClick={() => run(() => syncGithubProjects(overwrite))}>

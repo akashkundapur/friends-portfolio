@@ -47,10 +47,14 @@ export function sameValue(a: unknown, b: unknown): boolean {
  * `existing.github_snapshot` holds what GitHub said at the LAST sync. Comparing it with
  * `existing` shows which fields the owner has changed by hand since then.
  *
- * TODO(you): hand-off #2. Today only the star count refreshes, plus everything when
- * `overwrite` is on. Decide the policy you actually want: for example, update a field
- * from GitHub when the owner has NOT edited it (use sameValue(existing.title,
- * existing.github_snapshot?.title)), but keep their version when they have.
+ * Policy, field by field (title, description, tags, repo link, live link):
+ *   - the owner has NOT touched it  -> take GitHub's new value, so the portfolio stays current
+ *   - the owner HAS edited it       -> keep their version, so their wording is never lost
+ *   - "Overwrite my edits" is on    -> take GitHub's value for every field, edited or not
+ * The star count always refreshes, and the snapshot is always brought up to date.
+ *
+ * A project with no snapshot (for example one restored from a backup made by an older
+ * version) gives us nothing to compare with, so it is treated as edited and left alone.
  */
 export function mergeRepoIntoProject(
   existing: Project,
@@ -63,6 +67,18 @@ export function mergeRepoIntoProject(
     github_snapshot: fromGithub,
   };
 
-  if (overwrite) Object.assign(update, fromGithub);
+  if (overwrite) return { ...update, ...fromGithub };
+
+  const lastSeen = existing.github_snapshot;
+  if (!lastSeen) return update;
+
+  for (const field of SYNCED_FIELDS) {
+    if (sameValue(existing[field], lastSeen[field])) {
+      (update as Record<string, unknown>)[field] = fromGithub[field];
+    }
+  }
   return update;
 }
+
+/** The fields GitHub can fill in. Each is compared against the last snapshot. */
+const SYNCED_FIELDS = ["title", "description", "tags", "repo_url", "live_url"] as const;

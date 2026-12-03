@@ -31,17 +31,25 @@ export function getClientIp(headers: Pick<Headers, "get">): string | null {
  * Turns an IP address into the short code stored with each message, so the limit can be
  * enforced without keeping anyone's actual address in the database.
  *
- * TODO(you): hand-off #3. This is a privacy trade-off, and it is yours to decide:
- *   1. Salt: a fixed secret (as below) lets the same visitor be recognised forever; a salt that
- *      changes daily (e.g. mix in the date) means yesterday's codes can never be matched to today's.
- *   2. No address (`ip === null`, e.g. running locally or behind an odd proxy): below, everyone
- *      without one shares a single code and so a single limit. Is that right, or should those
- *      visitors be let through, or told apart another way?
+ * Two privacy decisions are made here:
+ *
+ *   1. The salt changes every day (the UTC date is mixed in, along with the owner's secret).
+ *      So the same visitor gets a different code each day, and an old message can never be
+ *      linked to a visitor's later ones. The cost is small: a visitor whose burst straddles
+ *      midnight UTC gets a fresh allowance, which is harmless for a contact form.
+ *
+ *   2. No address (`ip === null`): everyone without one shares a single code, and so a single
+ *      limit. On Vercel an address is always present, so this only happens when running on your
+ *      own computer or behind an unusual proxy, where sharing one cautious limit is the safe
+ *      choice. (The hourly cap on emails also still applies.)
+ *
+ * `now` is a parameter only so tests can check the daily change.
  */
-export function hashIp(ip: string | null): string {
+export function hashIp(ip: string | null, now: Date = new Date()): string {
+  const day = now.toISOString().slice(0, 10);
   const salt = process.env.CRON_SECRET ?? "";
   return createHash("sha256")
-    .update(`${salt}:${ip ?? "unknown"}`)
+    .update(`${salt}:${day}:${ip ?? "unknown"}`)
     .digest("hex");
 }
 
