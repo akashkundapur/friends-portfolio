@@ -1,3 +1,4 @@
+import { CommandButton } from "@/components/sections/command-button";
 import { MobileMenu } from "@/components/sections/mobile-menu";
 import { ThemeToggle } from "@/components/sections/theme-toggle";
 
@@ -28,6 +29,7 @@ export function SiteHeader({ name, links }: { name: string; links: NavLink[] }) 
             ))}
           </ul>
         </nav>
+        <CommandButton />
         <ThemeToggle />
         <MobileMenu links={links} />
       </div>

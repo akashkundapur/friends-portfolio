@@ -1,5 +1,7 @@
 import { MapPin } from "lucide-react";
+import { CountUp } from "@/components/sections/count-up";
 import { FlipCard } from "@/components/sections/flip-card";
+import { Reveal } from "@/components/sections/reveal";
 import { Section } from "@/components/sections/section";
 import type { Profile } from "@/lib/types";
 
@@ -33,16 +35,17 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
 
         {stats.length > 0 && (
           <dl className="grid grid-cols-3 gap-3 sm:gap-4">
-            {stats.map((stat) => (
-              <div
+            {stats.map((stat, index) => (
+              <Reveal
                 key={stat.label}
+                delay={index * 90}
                 className="glass flex flex-col-reverse items-center justify-center gap-1 rounded-3xl px-2 py-7 text-center sm:py-10"
               >
                 <dt className="text-xs text-muted-foreground sm:text-sm">{stat.label}</dt>
                 <dd className="font-heading text-4xl font-extrabold whitespace-nowrap text-accent-ink tabular-nums sm:text-6xl">
-                  {stat.value}
+                  <CountUp value={stat.value} />
                 </dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         )}
@@ -53,9 +56,9 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
           <h3 className="mb-5 text-2xl font-bold">Fun facts</h3>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {profile.fun_facts.map((fact, index) => (
-              <li key={`${index}-${fact}`} className="grid">
+              <Reveal key={`${index}-${fact}`} as="li" delay={(index % 4) * 80} className="grid">
                 <FlipCard fact={fact} index={index} />
-              </li>
+              </Reveal>
             ))}
           </ul>
         </div>

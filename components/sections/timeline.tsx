@@ -1,6 +1,8 @@
 import { Briefcase, GraduationCap } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
+import { Reveal } from "@/components/sections/reveal";
 import { Section } from "@/components/sections/section";
+import { TimelineLine } from "@/components/sections/timeline-line";
 import type { Education, Experience } from "@/lib/types";
 
 type Entry = { id: string; title: string; subtitle: string; when: string; body: string };
@@ -33,10 +35,10 @@ function Track({
         {heading}
       </h3>
       <div className="relative ml-5">
-        <span aria-hidden className="absolute top-0 bottom-0 left-0 w-0.5 bg-gradient-to-b from-brand to-brand-2" />
+        <TimelineLine />
         <ol className="space-y-8">
           {entries.map((entry) => (
-            <li key={entry.id} className="relative pl-8">
+            <Reveal key={entry.id} as="li" className="relative pl-8">
               <span
                 aria-hidden
                 className="absolute top-2 -left-[7px] size-4 rounded-full border-4 border-brand bg-background"
@@ -53,7 +55,7 @@ function Track({
                   </ul>
                 )}
               </div>
-            </li>
+            </Reveal>
           ))}
         </ol>
       </div>

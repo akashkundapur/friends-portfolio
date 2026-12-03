@@ -1,6 +1,11 @@
 import Image from "next/image";
 import { ArrowDownRight, Download } from "lucide-react";
+import { HeroBackdrop } from "@/components/3d/hero-backdrop";
+import { FluentEmoji } from "@/components/sections/fluent-emoji";
+import { Magnetic } from "@/components/sections/magnetic";
 import { SocialLinks } from "@/components/sections/social-links";
+import { SplitName } from "@/components/sections/split-name";
+import { TypedRole } from "@/components/sections/typed-role";
 import { getAvatarUrl } from "@/lib/avatar";
 import { parseStorageUrl } from "@/lib/storage";
 import type { Profile } from "@/lib/types";
@@ -22,40 +27,40 @@ export function Hero({ profile }: { profile: Profile }) {
 
   return (
     <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden">
+      <HeroBackdrop />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
         <div className="order-2 min-w-0 space-y-7 lg:order-1">
-          <h1
-            style={{ fontSize: nameSize }}
-            className="leading-[0.9] font-extrabold tracking-[-0.04em]"
-          >
-            {profile.name}
+          <h1 style={{ fontSize: nameSize }} className="leading-[0.9] font-extrabold tracking-[-0.04em]">
+            <SplitName text={profile.name} />
           </h1>
           <div className="space-y-3">
             {profile.role && (
-              <p className="font-heading text-2xl font-semibold text-accent-ink sm:text-3xl">
-                {profile.role}
-              </p>
+              <TypedRole text={profile.role} className="font-heading text-2xl font-semibold text-accent-ink sm:text-3xl" />
             )}
             {profile.tagline && (
               <p className="max-w-xl text-lg text-pretty text-muted-foreground">{profile.tagline}</p>
             )}
           </div>
           <div className="flex flex-wrap gap-3">
-            <a
-              href="#contact"
-              className="inline-flex h-13 items-center gap-2 rounded-full bg-primary px-7 font-semibold text-primary-foreground shadow-xl shadow-primary/30 transition-transform hover:-translate-y-0.5"
-            >
-              Contact me <ArrowDownRight aria-hidden className="size-5" />
-            </a>
-            {resume && (
+            <Magnetic>
               <a
-                href={resume}
-                target="_blank"
-                rel="noreferrer"
-                className="glass inline-flex h-13 items-center gap-2 rounded-full px-7 font-semibold transition-transform hover:-translate-y-0.5"
+                href="#contact"
+                className="inline-flex h-13 items-center gap-2 rounded-full bg-primary px-7 font-semibold text-primary-foreground shadow-xl shadow-primary/30"
               >
-                <Download aria-hidden className="size-5" /> Download Resume
+                Contact me <ArrowDownRight aria-hidden className="size-5" />
               </a>
+            </Magnetic>
+            {resume && (
+              <Magnetic>
+                <a
+                  href={resume}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass inline-flex h-13 items-center gap-2 rounded-full px-7 font-semibold"
+                >
+                  <Download aria-hidden className="size-5" /> Download Resume
+                </a>
+              </Magnetic>
             )}
           </div>
           <SocialLinks socials={profile.socials} />
@@ -72,8 +77,16 @@ export function Hero({ profile }: { profile: Profile }) {
               sizes="(min-width: 1024px) 18rem, 13rem"
               className="rounded-[inherit] object-cover"
             />
-            <span aria-hidden className="absolute -right-3 -bottom-3 -rotate-12 text-5xl lg:text-7xl">
-              👋
+            <span
+              className="absolute -right-4 -bottom-4 block size-16 lg:-right-6 lg:-bottom-6 lg:size-24"
+              style={{ animation: "sticker-bounce 2.4s ease-in-out infinite" }}
+            >
+              <FluentEmoji
+                folder="Waving hand"
+                file="Default/3D/waving_hand_3d_default.png"
+                fallback="👋"
+                className="size-full"
+              />
             </span>
           </div>
         </div>

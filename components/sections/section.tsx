@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/sections/reveal";
 
 export function Section({
   id,
@@ -20,12 +21,12 @@ export function Section({
       aria-labelledby={`${id}-title`}
       className={`mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 md:py-28 ${className}`}
     >
-      <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-14">
+      <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-14">
         <h2 id={`${id}-title`} className="text-4xl font-extrabold tracking-tight sm:text-6xl">
           {title}
         </h2>
         {aside}
-      </div>
+      </Reveal>
       {children}
     </section>
   );

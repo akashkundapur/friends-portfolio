@@ -1,4 +1,6 @@
+import { Reveal } from "@/components/sections/reveal";
 import type { Skill } from "@/lib/types";
+import type { CSSProperties } from "react";
 
 const RADIUS = 44;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -16,8 +18,9 @@ function Ring({ level, icon }: { level: number; icon: string }) {
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
-          strokeDashoffset={CIRCUMFERENCE * (1 - level / 100)}
-          className="stroke-brand"
+          // The CSS draws this ring from empty to --offset when the tile scrolls into view.
+          style={{ "--circ": CIRCUMFERENCE, "--offset": CIRCUMFERENCE * (1 - level / 100) } as CSSProperties}
+          className="ring-arc stroke-brand"
         />
       </svg>
       <span aria-hidden className="text-[2.2em] leading-none">
@@ -59,8 +62,10 @@ export function SkillsBento({ skills }: { skills: Skill[] }) {
       {skills.map((skill, index) => {
         const featured = index === 0;
         return (
-          <li
+          <Reveal
             key={skill.id}
+            as="li"
+            delay={Math.min(index, 8) * 70}
             className={`${spans(index, skills.length)} ${
               featured
                 ? "flex flex-col items-center justify-center gap-5 rounded-[2.5rem] bg-brand-soft p-8 text-center"
@@ -76,7 +81,7 @@ export function SkillsBento({ skills }: { skills: Skill[] }) {
               </span>
               <span className="text-sm text-muted-foreground tabular-nums">{skill.level}%</span>
             </span>
-          </li>
+          </Reveal>
         );
       })}
     </ul>

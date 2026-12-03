@@ -2,9 +2,13 @@ import Link from "next/link";
 import { About, type Stat } from "@/components/sections/about";
 import { Achievements } from "@/components/sections/achievements";
 import { Contact } from "@/components/sections/contact";
+import { CommandPalette } from "@/components/providers/command-palette";
+import { CustomCursor } from "@/components/providers/custom-cursor";
+import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { Footer } from "@/components/sections/footer";
 import { GithubSection } from "@/components/sections/github-section";
 import { Hero } from "@/components/sections/hero";
+import { LoadingScreen } from "@/components/sections/loading-screen";
 import { Projects } from "@/components/sections/projects";
 import { SiteHeader, type NavLink } from "@/components/sections/site-header";
 import { Skills } from "@/components/sections/skills";
@@ -65,6 +69,17 @@ export default async function HomePage() {
 
   return (
     <div className="grain overflow-x-clip">
+      <LoadingScreen name={profile.name} />
+      <SmoothScroll />
+      <CustomCursor />
+      <CommandPalette
+        sections={[{ id: "home", label: "Top" }, ...links]}
+        resumeUrl={profile.resume_url}
+        email={profile.contact_email}
+        github={profile.socials.github ?? null}
+        linkedin={profile.socials.linkedin ?? null}
+        x={profile.socials.x ?? null}
+      />
       <a
         href="#main"
         className="sr-only rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
