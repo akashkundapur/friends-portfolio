@@ -161,6 +161,19 @@ Press **Save** and your website updates in seconds ⚡.
 2. Name `portfolio`, expiration 1 year, **Repository access → Public repositories (read-only)**, no extra permissions. **Generate token** and copy it.
 3. In Vercel add `GITHUB_TOKEN` = that token. Redeploy ⬇️.
 
+### 🔎 Show up on Google and look good when shared
+
+Already working: your search title, description, link-preview card, sitemap and `robots.txt` are built from *your* profile and *your* address (even a custom domain). Open `your-address/opengraph-image` to see the card people get when you share your link.
+
+To nudge Google:
+
+1. Open [search.google.com/search-console](https://search.google.com/search-console) → **Add property** → **URL prefix** → type your address.
+2. Choose the **HTML tag** method and copy only the code after `content="`.
+3. In Vercel add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` = that code. Redeploy ⬇️, then press **Verify** in Search Console.
+4. In Search Console → **Sitemaps**, type `sitemap.xml` and press **Submit**.
+
+⏳ New sites can take days or weeks to appear. Change the starter name "Your Name" first.
+
 ### 🔄 Redeploy (needed after changing any setting)
 
 Vercel → your project → **Deployments** → the top one → **⋯** → **Redeploy**.

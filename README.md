@@ -54,14 +54,14 @@ Keep a **notes file** open (Notepad is fine). You will copy a few values into it
 - [ ] Step 5. Put the site online with Vercel
 - [ ] Step 6. Tell Supabase your site's address
 - [ ] Step 7. Log in
-- [ ] *(optional)* Steps 9 and 10: email notifications and the GitHub heatmap
+- [ ] *(optional)* Steps 9, 10 and 11: email notifications, the GitHub heatmap, and showing up on Google
 - [ ] *(optional)* [Run it on your computer](#run-it-on-your-computer)
 
 ---
 
 ## Step 1. Make your own copy (fork)
 
-1. Open this repository on GitHub while signed in.
+1. Open the template at <https://github.com/vanshul22/friends-portfolio> while signed in to GitHub.
 2. Click the **Fork** button in the top-right corner of the page.
 3. Leave the defaults and click **Create fork**.
 
@@ -229,7 +229,29 @@ The GitHub stats and language chart work without any setup. The heatmap of your 
 The token also stops GitHub from rate-limiting your site. Don't forget to type your GitHub username in the
 dashboard under **Import from GitHub**.
 
-### Optional: a lighter, faster site (no 3D)
+## Step 11. Optional: get found on Google and look good when shared
+
+**This already works with no setup.** The site builds its search title, description, link-preview card, sitemap
+and `robots.txt` from *your* name, role, bio, colour and address, and it follows your address automatically
+(including a custom domain). Edit your profile in the dashboard and they update by themselves.
+
+To check the share card, open `https://your-address/opengraph-image`. That picture is what WhatsApp, LinkedIn, X and
+Slack show when someone pastes your link. (Those apps remember old previews for a while; changing your name
+may take a day to show up there.)
+
+To make Google notice your site sooner:
+
+1. Open [search.google.com/search-console](https://search.google.com/search-console) and click **Add property**.
+2. Choose **URL prefix** and type your address, for example `https://your-address.vercel.app`. Click **Continue**.
+3. Pick the **HTML tag** method. Copy only the code after `content="` (it looks like `AbC123…`), not the whole tag.
+4. In Vercel (**Settings → Environment Variables**) add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` = that code,
+   then redeploy. Back in Search Console, click **Verify**.
+5. In Search Console open **Sitemaps**, type `sitemap.xml` and click **Submit**.
+
+Google can take days to a few weeks to list a brand-new site. The default starter name ("Your Name") is
+deliberately not advertised, so edit your profile first.
+
+## Optional: a lighter, faster site (no 3D)
 
 The hero's 3D scene is the heaviest part of the site. It is only used on computers with a graphics card; phones
 get a soft glow instead. If you would rather have the fastest possible site, add `NEXT_PUBLIC_HERO_3D` = `off` in
@@ -249,6 +271,10 @@ Vercel only reads settings when it builds. After adding or editing a variable:
 2. In Supabase (**Authentication → URL Configuration**): change the **Site URL** to the new domain and add
    `https://your-domain.com/auth/callback` to **Redirect URLs**.
 3. Log in from the new address from then on.
+
+Your search title, link-preview card, sitemap and `robots.txt` switch to the new domain by themselves after the
+next deploy. If they don't (for example the site is not on Vercel), add `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com`
+in Vercel and redeploy. If you added the old address to Google Search Console, add the new one there too.
 
 ## Getting future updates of this template
 

@@ -28,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: "/" },
     openGraph: { type: "website", siteName: name, title, description, url: "/" },
     twitter: { card: "summary_large_image", title, description },
+    // Only emitted when the owner has pasted a Search Console code.
+    verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined },
   };
 }
 
