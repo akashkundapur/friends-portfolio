@@ -2,7 +2,9 @@
  * Database row types. These mirror supabase/setup.sql — keep the two in step.
  * (Type aliases, not interfaces: the Supabase client's generics require it.)
  */
-export type AvatarStyle = "adventurer" | "fun-emoji" | "notionists" | "photo";
+/** A DiceBear style name (see lib/avatar.ts) or "photo". */
+export type AvatarStyle = string;
+export type AvatarShape = "squircle" | "circle" | "square";
 export type ThemeMode = "dark" | "light";
 export type SkillsStyle = "bento" | "sphere";
 export type ProjectSource = "manual" | "github";
@@ -26,6 +28,9 @@ export type Profile = {
   avatar_style: AvatarStyle;
   avatar_seed: string;
   photo_url: string | null;
+  /** "" (none), "accent" (follows the accent colour) or a #rrggbb colour behind the cartoon. */
+  avatar_bg: string;
+  avatar_shape: AvatarShape;
   accent_color: string;
   theme: ThemeMode;
   skills_style: SkillsStyle;
@@ -34,6 +39,14 @@ export type Profile = {
   fun_facts: string[];
   achievements: string[];
   resume_url: string | null;
+  /** Short badge above the name, e.g. "Open to work". Empty hides it. */
+  status_text: string;
+  /** Sections the owner switched off (ids from lib/sections.ts). */
+  hidden_sections: string[];
+  /** Whether computers with a graphics card get the 3D hero scene. */
+  hero_3d: boolean;
+  /** What first-time visitors on a phone see. `theme` is the same for computers. */
+  theme_mobile: ThemeMode;
   onboarded: boolean;
   updated_at: string;
 };
@@ -93,6 +106,16 @@ export type Education = {
   created_at: string;
 };
 
+export type Testimonial = {
+  id: string;
+  quote: string;
+  author: string;
+  role: string;
+  photo_url: string | null;
+  sort_order: number;
+  created_at: string;
+};
+
 export type ContactMessage = {
   id: string;
   name: string;
@@ -120,6 +143,7 @@ export type Database = {
       projects: Table<Project, "title">;
       experience: Table<Experience, "company" | "role">;
       education: Table<Education, "school">;
+      testimonials: Table<Testimonial, "quote" | "author">;
       contact_messages: Table<ContactMessage, "name" | "email" | "message">;
     };
     Views: Record<never, never>;

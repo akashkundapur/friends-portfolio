@@ -8,6 +8,9 @@ import type { ServerSupabase } from "@/lib/supabase/server";
 
 const id = z.uuid();
 
+/** The column holding an uploaded picture, for the lists that have one. */
+const IMAGE_COLUMN = { projects: "image_url", testimonials: "photo_url" } as const;
+
 /**
  * One set of actions serves all four lists. The table name is validated against a
  * fixed list and the values against that table's schema, so the untyped client is safe.
@@ -31,13 +34,13 @@ export async function saveItem(table: CollectionName, itemId: string | null, val
     const db = untyped(supabase);
 
     if (itemId) {
-      const previous =
-        name === "projects"
-          ? check(await db.from(name).select("image_url").eq("id", id.parse(itemId)).single()).data
-          : null;
+      const imageColumn = name === "projects" || name === "testimonials" ? IMAGE_COLUMN[name] : null;
+      const previous = imageColumn
+        ? (check(await db.from(name).select(imageColumn).eq("id", id.parse(itemId)).single()).data as Record<string, string | null> | null)?.[imageColumn]
+        : null;
       check(await db.from(name).update(row).eq("id", id.parse(itemId)).select("id").single());
-      if (previous && previous.image_url !== row.image_url) {
-        await removeStoredFile(supabase, previous.image_url);
+      if (imageColumn && previous && previous !== row[imageColumn]) {
+        await removeStoredFile(supabase, previous);
       }
       return;
     }
@@ -57,7 +60,9 @@ export async function deleteItem(table: CollectionName, itemId: string) {
     const { data } = check(
       await untyped(supabase).from(name).delete().eq("id", id.parse(itemId)).select(),
     );
-    if (name === "projects") await removeStoredFile(supabase, data?.[0]?.image_url);
+    if (name === "projects" || name === "testimonials") {
+      await removeStoredFile(supabase, data?.[0]?.[IMAGE_COLUMN[name]]);
+    }
   });
 }
 

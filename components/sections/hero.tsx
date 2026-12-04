@@ -6,7 +6,7 @@ import { Magnetic } from "@/components/sections/magnetic";
 import { SocialLinks } from "@/components/sections/social-links";
 import { SplitName } from "@/components/sections/split-name";
 import { TypedRole } from "@/components/sections/typed-role";
-import { getAvatarUrl } from "@/lib/avatar";
+import { getAvatarUrl, heroShapeClass } from "@/lib/avatar";
 import { parseStorageUrl } from "@/lib/storage";
 import type { Profile } from "@/lib/types";
 
@@ -27,9 +27,18 @@ export function Hero({ profile }: { profile: Profile }) {
 
   return (
     <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden">
-      <HeroBackdrop />
+      <HeroBackdrop scene={profile.hero_3d !== false} />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
         <div className="order-2 min-w-0 space-y-7 lg:order-1">
+          {profile.status_text && (
+            <p className="glass inline-flex max-w-full items-center gap-2.5 rounded-full px-4 py-1.5 text-sm font-medium">
+              <span aria-hidden className="relative flex size-2.5 shrink-0">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/70" />
+                <span className="relative size-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span className="truncate">{profile.status_text}</span>
+            </p>
+          )}
           <h1 style={{ fontSize: nameSize }} className="leading-[0.9] font-extrabold tracking-[-0.04em]">
             <SplitName text={profile.name} />
           </h1>
@@ -67,7 +76,9 @@ export function Hero({ profile }: { profile: Profile }) {
         </div>
 
         <div className="order-1 justify-self-start lg:order-2 lg:justify-self-end">
-          <div className="relative size-36 rotate-3 rounded-[2.5rem] border-4 border-background bg-brand-soft shadow-2xl sm:size-52 lg:size-72 lg:rounded-[4rem]">
+          <div
+            className={`relative size-36 border-4 border-background bg-brand-soft shadow-2xl sm:size-52 lg:size-72 ${heroShapeClass(profile.avatar_shape)}`}
+          >
             <Image
               src={getAvatarUrl(profile, 576)}
               alt={`Avatar of ${profile.name}`}

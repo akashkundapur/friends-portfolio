@@ -8,7 +8,7 @@ import type { Project } from "@/lib/types";
 /** On large screens with a mouse, the page pins here and the cards slide sideways as you scroll. */
 const PINNED_LAYOUT = "(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 
-export function Projects({ projects }: { projects: Project[] }) {
+export function Projects({ projects, activeIds = [] }: { projects: Project[]; /** Ids of projects pushed to on GitHub this week. */ activeIds?: string[] }) {
   const [open, setOpen] = useState<Project | null>(null);
   const pin = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
@@ -88,12 +88,16 @@ export function Projects({ projects }: { projects: Project[] }) {
         >
           {projects.map((project) => (
             <li key={project.id} className="min-w-0 lg:w-[30rem] lg:shrink-0">
-              <ProjectCard project={project} onOpen={() => setOpen(project)} />
+              <ProjectCard
+                project={project}
+                active={activeIds.includes(project.id)}
+                onOpen={() => setOpen(project)}
+              />
             </li>
           ))}
         </ul>
       </div>
-      <ProjectDialog project={open} onClose={() => setOpen(null)} />
+      <ProjectDialog project={open} active={open ? activeIds.includes(open.id) : false} onClose={() => setOpen(null)} />
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { PageHeader, Panel } from "@/components/dashboard/page-header";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { ResumeUploader } from "@/components/dashboard/resume-uploader";
+import { UpdateNeeded } from "@/components/dashboard/warnings";
 import { requireOwner } from "@/lib/auth";
 import { getDashboardProfile } from "@/lib/data/dashboard";
 
@@ -19,6 +20,11 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader title="Profile" description="Who you are, in your own words." />
+      {profile.status_text === undefined && (
+        <div className="mb-5">
+          <UpdateNeeded what="the status badge" />
+        </div>
+      )}
       <nav aria-label="On this page" className="mb-5 flex flex-wrap gap-2">
         {JUMPS.map((jump) => (
           <a

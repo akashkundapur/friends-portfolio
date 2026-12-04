@@ -8,6 +8,7 @@ import {
   House,
   Inbox,
   LogOut,
+  MessageSquareQuote,
   Palette,
   Settings,
   Sparkles,
@@ -31,6 +32,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/github", label: "Import from GitHub", icon: GitHubIcon },
   { href: "/dashboard/experience", label: "Experience", icon: Briefcase },
   { href: "/dashboard/education", label: "Education", icon: GraduationCap },
+  { href: "/dashboard/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/dashboard/messages", label: "Messages", icon: Inbox },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

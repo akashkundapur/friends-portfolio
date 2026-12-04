@@ -1,5 +1,6 @@
 import "server-only";
 import { getAvatarUrl } from "@/lib/avatar";
+import { bioPlainText } from "@/lib/bio";
 import type { Profile } from "@/lib/types";
 
 /** The name to show in titles. Falls back to something neutral while the starter name is still in place. */
@@ -11,7 +12,7 @@ export function displayName(profile: Profile | null): string {
 /** A short description for search results and link previews. */
 export function describe(profile: Profile | null): string {
   if (!profile) return "A personal portfolio.";
-  const text = profile.tagline.trim() || profile.bio.trim().replace(/\s+/g, " ");
+  const text = profile.tagline.trim() || bioPlainText(profile.bio);
   if (!text) return `${displayName(profile)}'s portfolio.`;
   return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
 }

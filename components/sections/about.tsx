@@ -2,10 +2,35 @@ import { MapPin } from "lucide-react";
 import { CountUp } from "@/components/sections/count-up";
 import { FlipCard } from "@/components/sections/flip-card";
 import { Reveal } from "@/components/sections/reveal";
+import { parseBio } from "@/lib/bio";
 import { Section } from "@/components/sections/section";
 import type { Profile } from "@/lib/types";
 
 export type Stat = { label: string; value: number };
+
+/** Normal paragraphs, plus "- " lines as bullet points. */
+function Bio({ text }: { text: string }) {
+  return (
+    <div className="max-w-xl space-y-5">
+      {parseBio(text).map((block, index) =>
+        block.type === "text" ? (
+          <p key={index} className="text-xl leading-relaxed text-pretty whitespace-pre-line sm:text-2xl">
+            {block.text}
+          </p>
+        ) : (
+          <ul key={index} className="space-y-3 text-lg leading-snug sm:text-xl">
+            {block.items.map((item, i) => (
+              <li key={i} className="flex gap-3">
+                <span aria-hidden className="mt-[0.47em] size-2 shrink-0 rounded-full bg-primary" />
+                <span className="min-w-0">{item}</span>
+              </li>
+            ))}
+          </ul>
+        ),
+      )}
+    </div>
+  );
+}
 
 export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
   const hasBio = Boolean(profile.bio);
@@ -25,11 +50,7 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
                 {profile.location}
               </p>
             )}
-            {hasBio && (
-              <p className="max-w-xl text-xl leading-relaxed text-pretty whitespace-pre-line sm:text-2xl">
-                {profile.bio}
-              </p>
-            )}
+            {hasBio && <Bio text={profile.bio} />}
           </div>
         )}
 

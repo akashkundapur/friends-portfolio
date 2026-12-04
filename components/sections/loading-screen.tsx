@@ -1,26 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { sceneReady } from "@/lib/scene-state";
+import { useEffect, useState } from "react";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
-const MIN_MS = 900; // long enough to read as a deliberate moment, short enough to never annoy
-const GIVE_UP_MS = 4500;
+/** How long the counter takes to reach 100%. Short on purpose: it is a flourish, not a gate. */
+const COUNT_MS = 600;
 
 /**
- * A counter that runs to 100% while the hero (and its 3D scene, on computers) gets ready,
- * then wipes upward. It is part of the page's HTML, so there's no flash before it appears.
+ * A counter that runs to 100%, then wipes upward. It is part of the page's HTML, so there is
+ * no flash before it appears, and it never waits for the 3D scene or any network request.
+ * (If scripts are slow to start, a CSS rule in globals.css lifts it anyway after about 2 seconds.)
  */
 export function LoadingScreen({ name }: { name: string }) {
-  const ready = useSyncExternalStore(sceneReady.subscribe, sceneReady.get, () => false);
-  const readyRef = useRef(false);
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState(false);
   const [gone, setGone] = useState(false);
-
-  useEffect(() => {
-    readyRef.current = ready;
-  }, [ready]);
 
   useEffect(() => {
     if (window.matchMedia(REDUCED_MOTION).matches) {
@@ -30,21 +24,15 @@ export function LoadingScreen({ name }: { name: string }) {
     }
 
     let frame = 0;
-    let shown = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const elapsed = now - start;
-      // Creeps toward 88% on its own, then jumps to the end once the hero is ready.
-      const target = readyRef.current && elapsed > MIN_MS ? 100 : Math.min(88, elapsed / 18);
-      shown += (target - shown) * 0.14;
-
-      if ((target === 100 && shown > 99.4) || elapsed > GIVE_UP_MS) {
-        setProgress(100);
+      const t = Math.min(1, (now - start) / COUNT_MS);
+      setProgress(Math.round((1 - (1 - t) ** 3) * 100)); // eases out
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+      } else {
         setDone(true);
-        return;
       }
-      setProgress(Math.round(shown));
-      frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -52,7 +40,7 @@ export function LoadingScreen({ name }: { name: string }) {
 
   useEffect(() => {
     if (!done) return;
-    const timer = setTimeout(() => setGone(true), 1000);
+    const timer = setTimeout(() => setGone(true), 600);
     return () => clearTimeout(timer);
   }, [done]);
 
@@ -72,7 +60,7 @@ export function LoadingScreen({ name }: { name: string }) {
           <span className="text-[0.4em] text-accent-ink">%</span>
         </p>
         <div aria-hidden className="mt-4 h-1 overflow-hidden rounded-full bg-muted">
-          <div className="h-full origin-left rounded-full bg-primary transition-transform duration-150" style={{ transform: `scaleX(${progress / 100})` }} />
+          <div className="h-full origin-left rounded-full bg-primary" style={{ transform: `scaleX(${progress / 100})` }} />
         </div>
       </div>
     </div>

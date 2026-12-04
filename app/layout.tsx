@@ -53,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       style={profile ? accentToCssVars(profile.accent_color) : undefined}
     >
       <body className="min-h-dvh">
-        <ThemeProvider defaultTheme={theme}>
+        <ThemeProvider defaultTheme={theme} phoneTheme={profile?.theme_mobile ?? "light"}>
           {missing.length > 0 ? (
             <SetupScreen missing={missing} optional={getMissingOptionalEnv()} />
           ) : (

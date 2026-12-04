@@ -8,8 +8,15 @@ import type { ServerSupabase } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
 async function updateProfile(supabase: ServerSupabase, values: Partial<Profile>) {
+  // A database created before a newer option existed doesn't have that column yet. Skip those
+  // options instead of failing the whole save; the dashboard tells the owner to run setup.sql.
+  const { data: row } = check(await supabase.from("profile").select("*").eq("id", 1).single());
+  const known: Partial<Profile> = Object.fromEntries(
+    Object.entries(values).filter(([column]) => row !== null && column in row),
+  );
+
   // `.single()` turns "no row was updated" into an error instead of silent success.
-  check(await supabase.from("profile").update(values).eq("id", 1).select("id").single());
+  check(await supabase.from("profile").update(known).eq("id", 1).select("id").single());
 }
 
 export async function saveProfile(input: z.input<typeof profileSchema>) {

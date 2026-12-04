@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Zap } from "lucide-react";
 import { CountUp } from "@/components/sections/count-up";
 import { GithubHeatmap } from "@/components/sections/github-heatmap";
 import { LanguageDonut } from "@/components/sections/language-donut";
@@ -44,6 +44,16 @@ export function GithubSection({ summary }: { summary: GithubSummary }) {
           </Reveal>
         ))}
       </dl>
+
+      {summary.active.ids.length > 0 && (
+        <Reveal className="mt-4 sm:mt-5">
+          <p className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium">
+            <Zap aria-hidden className="size-4 fill-sky-400 text-sky-400" />
+            {summary.active.ids.length} {summary.active.ids.length === 1 ? "repository was" : "repositories were"} updated in
+            the last 7 days
+          </p>
+        </Reveal>
+      )}
 
       {(hasHeatmap || hasLanguages) && (
         <div className={`mt-4 grid gap-4 sm:mt-5 sm:gap-5 ${hasHeatmap && hasLanguages ? "lg:grid-cols-[1.6fr_1fr]" : ""}`}>

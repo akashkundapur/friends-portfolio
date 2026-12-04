@@ -17,12 +17,14 @@ export const getDashboardProfile = cache(async (supabase: ServerSupabase) => {
 
 /** Everything on the portfolio, read as the owner (never cached). */
 export async function getDashboardPortfolio(supabase: ServerSupabase) {
-  const [profile, skills, projects, experience, education] = await Promise.all([
+  const [profile, skills, projects, experience, education, testimonials] = await Promise.all([
     getDashboardProfile(supabase),
     supabase.from("skills").select("*").order("sort_order").order("created_at"),
     supabase.from("projects").select("*").order("sort_order").order("created_at"),
     supabase.from("experience").select("*").order("sort_order").order("created_at"),
     supabase.from("education").select("*").order("sort_order").order("created_at"),
+    // Missing until setup.sql is run again; the dashboard says so instead of failing.
+    supabase.from("testimonials").select("*").order("sort_order").order("created_at"),
   ]);
 
   const failed = [skills, projects, experience, education].find((r) => r.error);
@@ -34,5 +36,6 @@ export async function getDashboardPortfolio(supabase: ServerSupabase) {
     projects: projects.data ?? [],
     experience: experience.data ?? [],
     education: education.data ?? [],
+    testimonials: testimonials.data ?? [],
   };
 }

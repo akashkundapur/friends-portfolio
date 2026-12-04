@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { Download, Mail, RotateCcw, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
 import { importData, resetToDummyData } from "@/lib/actions/data";
+import { sendTestEmail } from "@/lib/actions/email";
 import { saveSettings } from "@/lib/actions/profile";
 import { settingsSchema } from "@/lib/schemas";
 
@@ -29,7 +30,7 @@ type Values = z.input<typeof settingsSchema>;
 
 type Pending = { kind: "reset" } | { kind: "import"; json: string; name: string };
 
-export function SettingsForm({ values }: { values: Values }) {
+export function SettingsForm({ values, emailConfigured }: { values: Values; emailConfigured: boolean }) {
   const { pending, run } = useAction();
   const [confirming, setConfirming] = useState<Pending | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -72,6 +73,20 @@ export function SettingsForm({ values }: { values: Values }) {
           </FieldGroup>
         </Panel>
       </form>
+
+      <Panel
+        title="Email notifications"
+        description="A message from your contact form is always saved in Messages. Email is a bonus, and a failed email is never shown to visitors, so use this button to check it works."
+      >
+        <p className="text-sm">
+          {emailConfigured
+            ? "Gmail details are set. Press the button to send yourself a test."
+            : "Not set up yet: add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel (Settings → Environment Variables), then Redeploy."}
+        </p>
+        <Button variant="outline" disabled={pending || !emailConfigured} onClick={() => run(sendTestEmail)}>
+          <Mail aria-hidden /> Send a test email
+        </Button>
+      </Panel>
 
       <Panel title="Backup" description="Download everything as a file, or restore from one.">
         <div className="flex flex-wrap gap-3">

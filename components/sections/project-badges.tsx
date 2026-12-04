@@ -1,10 +1,10 @@
-import { Sparkles, Star, Triangle } from "lucide-react";
+import { Sparkles, Star, Triangle, Zap } from "lucide-react";
 import { isVercelUrl } from "@/lib/projects";
 import type { Project } from "@/lib/types";
 
 const badge = "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold";
 
-export function ProjectBadges({ project }: { project: Project }) {
+export function ProjectBadges({ project, active = false }: { project: Project; active?: boolean }) {
   return (
     <span className="flex flex-wrap gap-1.5">
       {project.live_url && (
@@ -14,6 +14,11 @@ export function ProjectBadges({ project }: { project: Project }) {
             <span className="relative size-2 rounded-full bg-emerald-950" />
           </span>
           Live
+        </span>
+      )}
+      {active && (
+        <span className={`${badge} bg-sky-400 text-sky-950`}>
+          <Zap aria-hidden className="size-3 fill-current" /> Active this week
         </span>
       )}
       {isVercelUrl(project.live_url) && (

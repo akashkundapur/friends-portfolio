@@ -3,8 +3,12 @@
  * The server re-validates everything: never trust what the browser sends.
  */
 import * as z from "zod";
+import { AVATAR_SHAPES, GENERATED_STYLES } from "@/lib/avatar";
+import { SECTION_IDS } from "@/lib/sections";
 
-export const AVATAR_STYLES = ["adventurer", "fun-emoji", "notionists", "photo"] as const;
+/** A cartoon style we offer, or the owner's own photo. */
+export const AVATAR_STYLES: [string, ...string[]] = ["photo", ...GENERATED_STYLES];
+
 export const THEMES = ["dark", "light"] as const;
 export const SKILLS_STYLES = ["bento", "sphere"] as const;
 
@@ -47,6 +51,9 @@ const stringList = (itemMax: number, maxItems: number) =>
     .max(maxItems, `Up to ${maxItems} entries`)
     .transform((items) => items.filter(Boolean));
 
+/** How long the About text may be. Around 600 reads best; see the hint in the dashboard. */
+export const BIO_MAX = 1500;
+
 export const socialsSchema = z.object({
   github: optionalUrl,
   linkedin: optionalUrl,
@@ -60,7 +67,8 @@ export const profileSchema = z.object({
   role: text(80),
   tagline: text(160),
   location: text(80),
-  bio: text(1500),
+  bio: text(BIO_MAX),
+  status_text: text(60).default(""),
   fun_facts: stringList(140, 12),
   achievements: stringList(80, 20),
   socials: socialsSchema,
@@ -71,12 +79,22 @@ export const accentColor = z
   .regex(/^#[0-9a-f]{6}$/i, "Pick a colour like #7c5cff")
   .transform((v) => v.toLowerCase());
 
+export const avatarBackground = z
+  .string()
+  .regex(/^(accent|#[0-9a-f]{6})?$/i, "Pick one of the colours")
+  .transform((v) => v.toLowerCase());
+
 export const appearanceSchema = z.object({
   avatar_style: z.enum(AVATAR_STYLES),
   avatar_seed: requiredText("Avatar seed", 60),
+  avatar_bg: avatarBackground.default(""),
+  avatar_shape: z.enum(AVATAR_SHAPES.map((shape) => shape.value) as ["squircle", "circle", "square"]).default("squircle"),
   accent_color: accentColor,
   theme: z.enum(THEMES),
   skills_style: z.enum(SKILLS_STYLES),
+  hidden_sections: z.array(z.enum(SECTION_IDS)).max(SECTION_IDS.length).default([]),
+  hero_3d: z.boolean().default(true),
+  theme_mobile: z.enum(THEMES).default("light"),
 });
 
 export const onboardingSchema = z.object({
@@ -135,16 +153,24 @@ export const educationSchema = z.object({
   year: text(40),
 });
 
+export const testimonialSchema = z.object({
+  quote: requiredText("Quote", 600),
+  author: requiredText("Name", 80),
+  role: text(120),
+  photo_url: optionalUrl,
+});
+
 export const COLLECTION_SCHEMAS = {
   skills: skillSchema,
   projects: projectSchema,
   experience: experienceSchema,
   education: educationSchema,
+  testimonials: testimonialSchema,
 } as const;
 
 export type CollectionName = keyof typeof COLLECTION_SCHEMAS;
 
-export const collectionName = z.enum(["skills", "projects", "experience", "education"]);
+export const collectionName = z.enum(["skills", "projects", "experience", "education", "testimonials"]);
 
 // ── Public contact form ──────────────────────────────────────────────────────
 
@@ -200,4 +226,9 @@ export const backupSchema = z.object({
     .max(200),
   experience: z.array(experienceSchema.extend({ sort_order: sortOrder })).max(100),
   education: z.array(educationSchema.extend({ sort_order: sortOrder })).max(100),
+  // Absent in backups made before testimonials existed; those leave your testimonials alone.
+  testimonials: z
+    .array(testimonialSchema.extend({ photo_url: optionalUrl.nullable(), sort_order: sortOrder }))
+    .max(100)
+    .optional(),
 });

@@ -7,7 +7,16 @@ import type { Project } from "@/lib/types";
 
 const TILT_DEGREES = 11;
 
-export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+export function ProjectCard({
+  project,
+  active,
+  onOpen,
+}: {
+  project: Project;
+  /** Pushed to on GitHub within the last week. */
+  active: boolean;
+  onOpen: () => void;
+}) {
   // Sets CSS variables that the .tilt and .spotlight styles read. No re-rendering involved.
   const aim = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -36,7 +45,7 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () 
           <ProjectArt project={project} sizes="(min-width: 768px) 34rem, 92vw" />
         </span>
         <span className="absolute top-3 left-3 z-10">
-          <ProjectBadges project={project} />
+          <ProjectBadges project={project} active={active} />
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-6">

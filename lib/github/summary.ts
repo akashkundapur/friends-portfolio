@@ -1,6 +1,7 @@
 import "server-only";
 import { getContributions, type ContributionCalendar } from "@/lib/github/graphql";
 import { getGithubRepos, getGithubUser } from "@/lib/github/rest";
+import { activeThisWeek, type ActiveRepos } from "@/lib/projects";
 
 export type LanguageShare = { name: string; count: number; percent: number };
 
@@ -12,6 +13,8 @@ export type GithubSummary = {
   followers: number;
   languages: LanguageShare[];
   calendar: ContributionCalendar | null;
+  /** Repositories pushed to in the last 7 days. */
+  active: ActiveRepos;
 };
 
 /**
@@ -47,5 +50,6 @@ export async function getGithubSummary(username: string): Promise<GithubSummary 
     followers: user.data.followers,
     languages,
     calendar,
+    active: activeThisWeek(repos.data),
   };
 }

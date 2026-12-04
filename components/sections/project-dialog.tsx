@@ -9,7 +9,15 @@ import type { Project } from "@/lib/types";
 
 const isWebLink = (url: string | null): url is string => /^https?:\/\//i.test(url ?? "");
 
-export function ProjectDialog({ project, onClose }: { project: Project | null; onClose: () => void }) {
+export function ProjectDialog({
+  project,
+  active,
+  onClose,
+}: {
+  project: Project | null;
+  active: boolean;
+  onClose: () => void;
+}) {
   return (
     <Dialog open={project !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -22,7 +30,7 @@ export function ProjectDialog({ project, onClose }: { project: Project | null; o
               <ProjectArt project={project} sizes="(min-width: 640px) 42rem, 100vw" />
             </div>
             <div className="space-y-4 p-6 sm:p-8">
-              <ProjectBadges project={project} />
+              <ProjectBadges project={project} active={active} />
               <DialogTitle className="font-heading text-3xl font-extrabold">{project.title}</DialogTitle>
               <DialogDescription className="text-base leading-relaxed whitespace-pre-line text-foreground">
                 {project.description || "No description yet."}

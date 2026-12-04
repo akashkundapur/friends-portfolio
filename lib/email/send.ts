@@ -27,6 +27,25 @@ export function createGmailTransport(): Transporter | null {
   });
 }
 
+/** Turns a failure from Gmail or the network into advice a non-technical owner can act on. */
+export function explainMailError(error: unknown): string {
+  const { code, responseCode, message } = (error ?? {}) as { code?: string; responseCode?: number; message?: string };
+
+  if (code === "EAUTH" || responseCode === 534 || responseCode === 535) {
+    return (
+      "Gmail rejected the login. Check that GMAIL_APP_PASSWORD is the 16-letter App Password (not your normal Gmail password), " +
+      "that 2-Step Verification is on for that Google account, and that GMAIL_USER is the same account the App Password was made for."
+    );
+  }
+  if (code && ["ETIMEDOUT", "ECONNECTION", "ESOCKET", "EDNS", "ECONNRESET"].includes(code)) {
+    return "Couldn't reach Gmail from the server. Try again in a minute.";
+  }
+  if (code === "EENVELOPE") {
+    return "The recipient address isn't valid. Check your Contact email in Settings.";
+  }
+  return `Gmail said: ${(message ?? "unknown error").slice(0, 200)}`;
+}
+
 /**
  * Sends one email. Never throws: the visitor's message is already saved by the time we
  * get here, so a failed email must not turn into a failed form. Returns whether it was sent.
@@ -47,7 +66,7 @@ export async function sendMail(mail: Mail, transport: Transporter | null = creat
     });
     return true;
   } catch (error) {
-    console.error("[email] could not send:", error instanceof Error ? error.message : error);
+    console.error("[email] could not send:", (error as { code?: string })?.code, explainMailError(error));
     return false;
   }
 }

@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { cssVarToHex } from "@/components/3d/css-color";
 import type { SceneQuality } from "@/components/3d/hero-scene";
 import { Poster } from "@/components/3d/poster";
-import { markSceneReady } from "@/lib/scene-state";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
 // Loaded only when it's going to be used: phones never download three.js at all.
@@ -23,14 +22,25 @@ type Plan = {
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
 
 /**
+ * A cheap check that costs nothing at page start: has the scene been switched on or off?
+ * Add ?3d=on to the address to force the scene, or ?3d=off to hide it.
+ */
+function sceneAllowed(allowed: boolean): boolean {
+  const override = new URLSearchParams(window.location.search).get("3d");
+  // Off in the dashboard (Avatar & Theme) or with NEXT_PUBLIC_HERO_3D=off: a lighter, faster site.
+  // ?3d=on still lets the owner preview the scene.
+  const switchedOff = !allowed || process.env.NEXT_PUBLIC_HERO_3D === "off";
+  return override !== "off" && !(switchedOff && override !== "on");
+}
+
+/**
  * Whether this browser can draw the 3D scene smoothly. Without a real graphics card, WebGL
  * runs on the processor and would make the whole page sluggish, so those visitors keep the
- * lightweight glow. Add ?3d=on to the address to force the scene, or ?3d=off to hide it.
+ * lightweight glow. This creates a throwaway WebGL context, so it only runs when the scene is
+ * about to start, never while the page is loading.
  */
-function canDrawScene(): boolean {
+function hasRealGraphicsCard(): boolean {
   const override = new URLSearchParams(window.location.search).get("3d");
-  // NEXT_PUBLIC_HERO_3D=off turns the scene off for everyone (a lighter, faster site).
-  if (override === "off" || (process.env.NEXT_PUBLIC_HERO_3D === "off" && override !== "on")) return false;
 
   try {
     const canvas = document.createElement("canvas");
@@ -49,9 +59,9 @@ function canDrawScene(): boolean {
 
 /**
  * The hero's moving background. Computers get the 3D scene; phones, reduced-motion visitors
- * and browsers without WebGL keep the CSS poster. Either way the loading screen is told when to finish.
+ * and browsers without a real graphics card keep the CSS poster, which is always drawn first.
  */
-export function HeroBackdrop() {
+export function HeroBackdrop({ scene = true }: { scene?: boolean }) {
   const container = useRef<HTMLDivElement>(null);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [visible, setVisible] = useState(true);
@@ -63,15 +73,13 @@ export function HeroBackdrop() {
       hero &&
       window.matchMedia("(min-width: 768px)").matches &&
       !window.matchMedia(REDUCED_MOTION).matches &&
-      canDrawScene();
+      sceneAllowed(scene);
 
-    if (!hero || !wantsScene) {
-      markSceneReady();
-      return;
-    }
+    if (!hero || !wantsScene) return;
 
     const modest = (navigator.hardwareConcurrency ?? 8) <= 4;
     const start = () =>
+      hasRealGraphicsCard() &&
       setPlan({
         eventSource: hero,
         brand: cssVarToHex("--brand", "#7c5cff"),
@@ -80,23 +88,39 @@ export function HeroBackdrop() {
         quality: modest ? "low" : "high",
       });
 
-    // Wait for the browser to be idle (at most 1.2 s), so loading the 3D engine doesn't
-    // compete with the page itself starting up. The CSS glow is already showing meanwhile.
-    // (Safari has no requestIdleCallback, so it falls back to a short timer.)
+    // The scene is decoration, and the 3D engine is the heaviest code on the site. The soft
+    // glow is already showing, so the engine is only fetched once the visitor shows up (first
+    // move, tap, scroll or key press), or after 5 quiet seconds. That keeps it off the page's
+    // start-up path. (Safari has no requestIdleCallback, so it uses a short timer.)
     const hasIdle = typeof window.requestIdleCallback === "function";
-    const idle = hasIdle
-      ? window.requestIdleCallback(start, { timeout: 1200 })
-      : window.setTimeout(start, 400);
+    let idle: number | undefined;
+    let started = false;
+    const triggers = ["pointermove", "pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
+    const stopWaiting = () => {
+      triggers.forEach((name) => window.removeEventListener(name, begin));
+      window.clearTimeout(fallback);
+    };
+    function begin() {
+      if (started) return;
+      started = true;
+      stopWaiting();
+      idle = hasIdle ? window.requestIdleCallback(start, { timeout: 600 }) : window.setTimeout(start, 200);
+    }
+    triggers.forEach((name) => window.addEventListener(name, begin, { passive: true }));
+    const fallback = window.setTimeout(begin, 5000);
 
     // Rest the GPU while the hero is out of view.
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(hero);
     return () => {
       observer.disconnect();
+      started = true;
+      stopWaiting();
+      if (idle === undefined) return;
       if (hasIdle) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
     };
-  }, []);
+  }, [scene]);
 
   return (
     <div ref={container} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -106,10 +130,7 @@ export function HeroBackdrop() {
           <HeroScene
             {...plan}
             active={visible}
-            onReady={() => {
-              setCreated(true);
-              markSceneReady();
-            }}
+            onReady={() => setCreated(true)}
           />
         </div>
       )}

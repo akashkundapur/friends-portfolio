@@ -340,7 +340,7 @@
   animation: page-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Loading screen. If scripts never run, it still lets go after five seconds. */
+/* Loading screen. If scripts are slow or never run, it still lets go after about two seconds. */
 @keyframes loader-fallback {
   to {
     opacity: 0;
@@ -348,12 +348,12 @@
   }
 }
 .loader {
-  animation: loader-fallback 0.4s ease 5s forwards;
+  animation: loader-fallback 0.3s ease 2.2s forwards;
 }
 .loader[data-done="true"] {
   animation: none;
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.2, 1);
   pointer-events: none;
 }
 

@@ -13,9 +13,10 @@ only you can log in and change it. It runs on free plans (Vercel + Supabase) and
 
 **What you get**
 
-- A public site: hero with a 3D scene, about with flip cards, skills (cards or a 3D tag sphere), projects,
-  GitHub stats, experience timeline, scrolling banner and a contact form. Dark and light themes tinted by your
-  accent colour. It works on phones.
+- A public site: hero with a 3D scene, about with bullet points and flip cards, skills (cards or a 3D tag sphere),
+  projects (with an "Active this week" badge), GitHub stats, experience and study timeline, testimonials, a scrolling
+  banner and a contact form. Dark and light themes tinted by your accent colour, with a separate default for phones.
+  It works on phones.
 - A dashboard at `/dashboard`: edit everything, reorder by dragging, upload your photo, project
   pictures and resume, preview colours live, import projects from GitHub, read messages, back up your data.
 - Login by emailed link, for one owner email only. No passwords.
@@ -183,12 +184,16 @@ Open **Home → "What do you want to change?"** for shortcuts. In short:
 
 | You want to change | Go to |
 |---|---|
-| Name, role, bio, location | **Profile** → *About you* |
+| Name, role, location, and the glowing "Open to work" badge | **Profile** → *About you* |
+| Bio, with bullet points | **Profile** → *About you* → Bio. Start a line with `- ` (a dash and a space) for each bullet. Best: a short intro, then 3 to 6 bullets. It counts characters for you (reads best under 600, limit 1,500). |
 | Resume PDF | **Profile** → *Resume* |
 | GitHub, LinkedIn, X links | **Profile** → *Social links* |
 | Fun facts (the flip cards) | **Profile** → *Fun facts* |
 | The scrolling banner | **Profile** → *Scrolling banner* |
-| Photo or cartoon avatar, colour, dark or light | **Avatar & Theme** (with a live preview) |
+| Photo or one of 20 cartoon avatars, its background colour and frame shape | **Avatar & Theme** (with a live preview) |
+| Accent colour, and dark or light for computers and for phones separately | **Avatar & Theme** |
+| Turn the 3D hero off, or hide a whole section | **Avatar & Theme** → *Hero background* and *Sections on your site* |
+| Kind words from other people | **Testimonials** (a name, role, quote and optional photo each) |
 | Skills, and how they look | **Skills**, and *Skills style* in **Avatar & Theme** |
 | Project picture, live link, code link, tags | **Projects** → tap the pencil |
 | Bring projects in from GitHub | **Import from GitHub** (type your username once) |
@@ -215,6 +220,11 @@ the visitor a short "thanks, I got it"):
 6. Redeploy (see below).
 
 The dashboard shows an "Email not set up yet" note until both are in place.
+
+**Check that it works.** Open **Settings → Email notifications** and press **Send a test email**. It tells you exactly
+what Gmail said, in plain words. This matters because the contact form never shows email problems to visitors: the
+message is always saved in **Messages** either way. The most common fix is a wrong or retyped app password; make a new
+one and update `GMAIL_APP_PASSWORD`, then redeploy.
 
 ## Step 10. Optional: GitHub contribution heatmap
 
@@ -253,10 +263,12 @@ deliberately not advertised, so edit your profile first.
 
 ## Optional: a lighter, faster site (no 3D)
 
-The hero's 3D scene is the heaviest part of the site. It is only used on computers with a graphics card; phones
-get a soft glow instead. If you would rather have the fastest possible site, add `NEXT_PUBLIC_HERO_3D` = `off` in
-Vercel (**Settings → Environment Variables**) and redeploy. To preview either version without changing anything,
-add `?3d=on` or `?3d=off` to the end of your site's address.
+The hero's 3D scene is the heaviest part of the site. It is only used on computers with a graphics card, and it is
+only loaded once a visitor moves the mouse, taps or scrolls (or after 5 quiet seconds), so it never slows down the first
+view. Phones get a soft glow instead. If you would rather have the fastest possible site, open **Dashboard → Avatar &
+Theme → Hero background** and choose **Soft glow** (no redeploy needed). To turn it off for everyone with a setting
+instead, add `NEXT_PUBLIC_HERO_3D` = `off` in Vercel and redeploy. To preview either version without changing
+anything, add `?3d=on` or `?3d=off` to the end of your site's address.
 
 ---
 
@@ -281,7 +293,9 @@ in Vercel and redeploy. If you added the old address to Google Search Console, a
 1. Open your fork on GitHub.
 2. If it says *"This branch is N commits behind"*, click **Sync fork → Update branch**.
 3. Vercel rebuilds by itself within a minute. Your content is in Supabase, so nothing you wrote is touched.
-4. If an update says the database changed, run `supabase/setup.sql` again (Step 3). It is always safe to re-run.
+4. **Run `supabase/setup.sql` again (Step 3) after an update that adds features.** It is always safe to re-run and only
+   adds things. If you forget, your dashboard shows a yellow **"Your database needs a quick update"** note, and the new
+   options simply don't save until you do it. Your existing site keeps working in the meantime.
 
 ## Your free database never falls asleep
 
@@ -386,7 +400,8 @@ edit in the dashboard on one shows up on the other.
 | **"Couldn't load your data"** | Step 3 was not run or failed, the keys are wrong, or the project is paused (**Restore** it on supabase.com). |
 | **Image or resume upload fails** | Pictures must be under 2 MB (they are shrunk for you), resumes must be a PDF under 5 MB. |
 | **GitHub import says the request limit was reached** | Add a `GITHUB_TOKEN` (Step 10). |
-| **Contact messages don't reach your inbox** | They are always in the dashboard's **Messages** tab. For email, check Step 9, then look in spam. |
+| **Contact messages don't reach your inbox** | They are always in the dashboard's **Messages** tab. For email, go to **Settings → Send a test email**: it shows Gmail's exact complaint. Then check Step 9, and look in spam. |
+| **"Your database needs a quick update"** in the dashboard | Run the latest `supabase/setup.sql` again in Supabase's SQL Editor (Step 3, with your email on line 1). It never overwrites your content. |
 | **Changes don't show on the site** | Give it a few seconds and refresh. If a *setting* changed, you need to redeploy. |
 | **Everything vanished after a mistake** | **Dashboard → Settings → Import JSON** restores a backup you exported earlier. Export one now and then. |
 

@@ -135,8 +135,9 @@ One last safety step, once you are logged in:
 
 Open your dashboard any time at `your-address/dashboard`. The **Home** page has a **"What do you want to change?"** list. 🎯
 
-- 🧑 **Profile:** name, bio, resume, social links, fun facts, the scrolling banner
-- 🎨 **Avatar & Theme:** your photo or a cartoon avatar, colours, dark or light
+- 🧑 **Profile:** name, a glowing "Open to work" badge, bio (start a line with `- ` for a bullet point), resume, social links, fun facts, the scrolling banner
+- 🎨 **Avatar & Theme:** your photo or one of 20 cartoon avatars with a background and frame, colours, dark or light (set separately for phones and computers), turn the 3D hero off, hide sections
+- 💬 **Testimonials:** kind words from people you've worked or studied with
 - 🛠️ **Skills**, 🚀 **Projects** (tap the ✏️ pencil to change a picture, links or tags), 💼 **Experience** (one line = one bullet point), 🎓 **Education**
 - 🐙 **Import from GitHub:** type your username and pick repositories to turn into projects
 - 📬 **Messages:** everything people send you
@@ -154,6 +155,7 @@ Press **Save** and your website updates in seconds ⚡.
 2. Open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), name it `Portfolio`, press **Create**, and copy the 16 letters (shown only once!).
 3. In Vercel → your project → **Settings → Environment Variables**, add `GMAIL_USER` (your Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters).
 4. Redeploy ⬇️.
+5. Go to dashboard → **Settings → Send a test email**. It shows exactly what Gmail said, so you know it works. ✅
 
 ### 📊 Show your GitHub activity graph
 
@@ -180,7 +182,7 @@ Vercel → your project → **Deployments** → the top one → **⋯** → **Re
 
 ### ⬆️ Get template updates
 
-On your GitHub copy, if it says *"commits behind"*, click **Sync fork → Update branch**. Vercel updates your site by itself. If the update notes say the database changed, run `setup.sql` again (step 3) — it's safe.
+On your GitHub copy, if it says *"commits behind"*, click **Sync fork → Update branch**. Vercel updates your site by itself. After an update that adds features, run `setup.sql` again (step 3). It's safe, and your dashboard shows a yellow "Your database needs a quick update" note if you forget.
 
 ---
 
@@ -194,6 +196,8 @@ On your GitHub copy, if it says *"commits behind"*, click **Sync fork → Update
 | "That sign-in link didn't work" | Open it in the **same browser** you asked from. Use your exact website address (step 6). Links expire, so ask for a new one. |
 | "Owner email mismatch" in the dashboard | Run `setup.sql` again with the right email on line 1, and make sure `OWNER_EMAIL` matches. |
 | "Couldn't load your data" | Step 3 didn't finish, a key is wrong, or Supabase paused your project (open it at supabase.com and click **Restore**). |
+| "Your database needs a quick update" | Run the latest `setup.sql` again in Supabase (step 3). It never overwrites your content. |
+| Contact emails don't arrive | Messages are always in **Messages**. Press **Settings → Send a test email** to see Gmail's exact complaint (usually the App Password). |
 | A picture won't upload | Pictures under 2 MB (we shrink them for you); resumes must be a PDF under 5 MB. |
 | My change isn't showing | Wait a few seconds and refresh. If you changed a *setting*, redeploy. |
 

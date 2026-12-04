@@ -39,8 +39,8 @@ create table if not exists public.profile (
   location        text        not null default '',
   bio             text        not null default '',
   contact_email   text        not null default '',
-  avatar_style    text        not null default 'adventurer'
-                  check (avatar_style in ('adventurer', 'fun-emoji', 'notionists', 'photo')),
+  -- Any avatar style name (the dashboard lists the ones that exist), or 'photo'.
+  avatar_style    text        not null default 'adventurer',
   avatar_seed     text        not null default 'portfolio',
   photo_url       text,
   accent_color    text        not null default '#7c5cff'
@@ -55,6 +55,29 @@ create table if not exists public.profile (
   onboarded       boolean     not null default false,
   updated_at      timestamptz not null default now()
 );
+
+-- Newer profile options. "add column if not exists" lets portfolios created earlier pick
+-- them up when this file is run again, without touching anything they already have.
+alter table public.profile add column if not exists avatar_bg text not null default ''
+  check (avatar_bg ~* '^(accent|#[0-9a-f]{6})?$');
+alter table public.profile add column if not exists avatar_shape text not null default 'squircle'
+  check (avatar_shape in ('squircle', 'circle', 'square'));
+alter table public.profile add column if not exists status_text text not null default '';
+alter table public.profile add column if not exists hidden_sections text[] not null default '{}';
+alter table public.profile add column if not exists hero_3d boolean not null default true;
+-- "theme" is what first-time visitors on a computer see; this is the same for phones.
+alter table public.profile add column if not exists theme_mobile text not null default 'light'
+  check (theme_mobile in ('dark', 'light'));
+
+-- The first version only allowed three avatar styles. Replace that with a simple length check.
+alter table public.profile drop constraint if exists profile_avatar_style_check;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'profile_avatar_style_length') then
+    alter table public.profile
+      add constraint profile_avatar_style_length check (char_length(avatar_style) between 1 and 40);
+  end if;
+end $$;
 
 create table if not exists public.skills (
   id         uuid        primary key default gen_random_uuid(),
@@ -99,6 +122,16 @@ create table if not exists public.education (
   school     text        not null,
   degree     text        not null default '',
   year       text        not null default '',
+  sort_order int         not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.testimonials (
+  id         uuid        primary key default gen_random_uuid(),
+  quote      text        not null check (char_length(quote) <= 600),
+  author     text        not null check (char_length(author) <= 80),
+  role       text        not null default '' check (char_length(role) <= 120),
+  photo_url  text,
   sort_order int         not null default 0,
   created_at timestamptz not null default now()
 );
@@ -177,7 +210,7 @@ do $$
 declare
   t text;
 begin
-  foreach t in array array['profile', 'skills', 'projects', 'experience', 'education'] loop
+  foreach t in array array['profile', 'skills', 'projects', 'experience', 'education', 'testimonials'] loop
     execute format('alter table public.%I enable row level security', t);
 
     execute format('drop policy if exists "Public can read" on public.%I', t);
@@ -226,24 +259,25 @@ grant usage on schema public to anon, authenticated, service_role;
 
 revoke all on
   public.settings, public.profile, public.skills, public.projects,
-  public.experience, public.education, public.contact_messages
+  public.experience, public.education, public.testimonials, public.contact_messages
 from anon, authenticated;
 
 grant select on
-  public.profile, public.skills, public.projects, public.experience, public.education
+  public.profile, public.skills, public.projects, public.experience, public.education,
+  public.testimonials
 to anon, authenticated;
 
 grant insert, update on public.profile to authenticated;
 
 grant insert, update, delete on
-  public.skills, public.projects, public.experience, public.education
+  public.skills, public.projects, public.experience, public.education, public.testimonials
 to authenticated;
 
 grant select, update, delete on public.contact_messages to authenticated;
 
 grant all on
   public.settings, public.profile, public.skills, public.projects,
-  public.experience, public.education, public.contact_messages
+  public.experience, public.education, public.testimonials, public.contact_messages
 to service_role;
 
 revoke all on function public.is_owner() from public, anon;
@@ -326,6 +360,7 @@ begin
   delete from public.projects   where true;
   delete from public.experience where true;
   delete from public.education  where true;
+  delete from public.testimonials where true;
   delete from public.profile    where true;
 
   insert into public.profile (
@@ -391,6 +426,12 @@ begin
 
   insert into public.education (school, degree, year, sort_order) values
     ('State University', 'B.Tech in Computer Science', '2021 – 2025', 0);
+
+  insert into public.testimonials (quote, author, role, sort_order) values
+    ('Ships quickly and cares about the details. Our dashboard went from slow to delightful in a month.',
+     'Alex Rivera', 'Engineering Manager, Bright Labs', 0),
+    ('A great teammate: clear in code reviews, patient with newcomers, and always up for pairing.',
+     'Sam Okafor', 'Senior Engineer, Studio Mango', 1);
 end;
 $$;
 

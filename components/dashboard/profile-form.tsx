@@ -9,10 +9,19 @@ import { Panel } from "@/components/dashboard/page-header";
 import { useAction } from "@/components/dashboard/use-action";
 import { FieldGroup } from "@/components/ui/field";
 import { saveProfile } from "@/lib/actions/profile";
-import { profileSchema } from "@/lib/schemas";
+import { BIO_SOFT_LIMIT } from "@/lib/bio";
+import { BIO_MAX, profileSchema } from "@/lib/schemas";
 import type { Profile } from "@/lib/types";
 
 type Values = z.input<typeof profileSchema>;
+
+const BIO_EXAMPLE = [
+  "I build fast, friendly web apps.",
+  "",
+  "- Final-year CS student at State University",
+  "- Shipped 10 side projects",
+  "- Currently learning Rust",
+].join("\n");
 
 export function ProfileForm({
   profile,
@@ -31,6 +40,7 @@ export function ProfileForm({
       tagline: profile.tagline,
       location: profile.location,
       bio: profile.bio,
+      status_text: profile.status_text ?? "",
       fun_facts: profile.fun_facts,
       achievements: profile.achievements,
       socials: {
@@ -55,10 +65,31 @@ export function ProfileForm({
       <Panel id="about-you" title="About you">
         <FieldGroup>
           <TextField control={control} name="name" label="Name" placeholder="Priya Sharma" />
+          <TextField
+            control={control}
+            name="status_text"
+            label="Status badge"
+            placeholder="Open to work"
+            help="A small glowing badge above your name, like “Open to work” or “Studying at MIT”. Leave empty to hide it."
+          />
           <TextField control={control} name="role" label="Role" placeholder="Full-Stack Developer" help="Shown with a typing effect under your name." />
           <TextField control={control} name="tagline" label="Tagline" placeholder="One sentence about what you love building." />
           <TextField control={control} name="location" label="Location" placeholder="Bengaluru, India" />
-          <TextField control={control} name="bio" label="Bio" multiline help="A short paragraph or two about your story." />
+          <TextField
+            control={control}
+            name="bio"
+            label="Bio"
+            multiline
+            rows={9}
+            counter={{ soft: BIO_SOFT_LIMIT, hard: BIO_MAX }}
+            placeholder={BIO_EXAMPLE}
+            help={
+              <>
+                Write a sentence or two, then start a line with <strong>- </strong> (a dash and a space) for each bullet
+                point. Best: an intro under 200 characters and 3 to 6 bullets of under 90 characters each.
+              </>
+            }
+          />
         </FieldGroup>
       </Panel>
 
