@@ -21,7 +21,8 @@ export function projectFromRepo(repo: GithubRepo): GithubSnapshot {
     title: humanizeRepoName(repo.name).slice(0, 80),
     description: (repo.description ?? "").slice(0, 1000),
     tags: [...new Set(tags)].slice(0, 12),
-    repo_url: repo.html_url,
+    // A private repository's address would be a dead link for visitors, so it isn't shown.
+    repo_url: repo.private ? "" : repo.html_url,
     // The repository's "Website" box. People put their Vercel address there.
     live_url: isWebUrl(homepage) ? homepage : null,
   };

@@ -239,6 +239,23 @@ The GitHub stats and language chart work without any setup. The heatmap of your 
 The token also stops GitHub from rate-limiting your site. Don't forget to type your GitHub username in the
 dashboard under **Import from GitHub**.
 
+**GitHub achievements.** The badges on your GitHub profile (Pull Shark, YOLO, Quickdraw and so on) appear in the
+GitHub section automatically. GitHub has no official feature for sharing them, so the site reads your public profile
+page once an hour. If you have none, or GitHub ever changes that page, the box simply doesn't show.
+
+**Importing private repositories (optional).** The public site and its stats only ever use public repositories. To
+also *import* a private repository as a project, make the token able to see it:
+
+1. Create the token as above, but under **Repository access** choose **Only select repositories** and pick the private
+   ones (or **All repositories**). Leave permissions alone: read-only access to basic repository information is
+   included automatically.
+2. Replace `GITHUB_TOKEN` in Vercel with the new token and redeploy.
+3. Open **Import from GitHub**. Private repositories now appear with an amber **private** label.
+
+A private project shows its name, description and tags on your site, but its code link is hidden, because visitors
+couldn't open it. Think before importing: anything in the description becomes public. The token can only *read*, and
+the site never changes anything on GitHub.
+
 ## Step 11. Optional: get found on Google and look good when shared
 
 **This already works with no setup.** The site builds its search title, description, link-preview card, sitemap

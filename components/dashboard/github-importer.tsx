@@ -29,6 +29,7 @@ export type RepoCard = {
   pushed_at: string;
   fork: boolean;
   archived: boolean;
+  private: boolean;
 };
 
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -74,7 +75,14 @@ export function GithubImporter({
 
   return (
     <div className="space-y-5">
-      <Panel title="Your GitHub account" description="Public repositories only. Nothing is changed on GitHub.">
+      <Panel
+        title="Your GitHub account"
+        description={
+          (repos ?? []).some((repo) => repo.private)
+            ? "Public and private repositories. Nothing is changed on GitHub. A private project shows only its name and description on your site; its code link is hidden."
+            : "Public repositories. Nothing is changed on GitHub. To also list private ones, give your GITHUB_TOKEN access to them (see the README, Step 10)."
+        }
+      >
         <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(event) => {
@@ -195,6 +203,7 @@ export function GithubImporter({
                               Imported
                             </span>
                           )}
+                          {repo.private && <span className="text-xs font-medium text-amber-600 dark:text-amber-400">private</span>}
                           {repo.fork && <span className="text-xs text-muted-foreground">fork</span>}
                           {repo.archived && <span className="text-xs text-muted-foreground">archived</span>}
                         </span>

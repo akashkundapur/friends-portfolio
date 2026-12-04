@@ -163,6 +163,10 @@ Press **Save** and your website updates in seconds ⚡.
 2. Name `portfolio`, expiration 1 year, **Repository access → Public repositories (read-only)**, no extra permissions. **Generate token** and copy it.
 3. In Vercel add `GITHUB_TOKEN` = that token. Redeploy ⬇️.
 
+🏅 Your GitHub badges (Pull Shark, YOLO…) show up by themselves in the GitHub section.
+
+🔒 Want to import a **private** repository as a project? Make the token with **Repository access → Only select repositories** (pick the private ones), replace `GITHUB_TOKEN` in Vercel, redeploy, then look in **Import from GitHub**. Visitors see the name and description, but the code link stays hidden.
+
 ### 🔎 Show up on Google and look good when shared
 
 Already working: your search title, description, link-preview card, sitemap and `robots.txt` are built from *your* profile and *your* address (even a custom domain). Open `your-address/opengraph-image` to see the card people get when you share your link.

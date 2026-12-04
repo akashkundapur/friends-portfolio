@@ -2,14 +2,14 @@ import { GithubImporter, type RepoCard } from "@/components/dashboard/github-imp
 import { PageHeader } from "@/components/dashboard/page-header";
 import { requireOwner } from "@/lib/auth";
 import { getDashboardProfile } from "@/lib/data/dashboard";
-import { getGithubRepos } from "@/lib/github/rest";
+import { getOwnerRepos } from "@/lib/github/rest";
 
 export default async function GithubPage() {
   const { supabase } = await requireOwner();
   const profile = await getDashboardProfile(supabase);
 
   const [result, linked] = await Promise.all([
-    profile.github_username ? getGithubRepos(profile.github_username) : null,
+    profile.github_username ? getOwnerRepos(profile.github_username) : null,
     supabase.from("projects").select("github_repo_id").not("github_repo_id", "is", null),
   ]);
 
@@ -25,6 +25,7 @@ export default async function GithubPage() {
         pushed_at: repo.pushed_at,
         fork: repo.fork,
         archived: repo.archived,
+        private: repo.private,
       }))
     : null;
 
