@@ -1,6 +1,6 @@
 "use client";
 
-import { Lightbulb, RefreshCw, Search, Star, TriangleAlert } from "lucide-react";
+import { KeyRound, Lightbulb, RefreshCw, Search, Star, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Panel } from "@/components/dashboard/page-header";
 import { useAction } from "@/components/dashboard/use-action";
@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import type { TokenStatus } from "@/lib/github/rest";
 import {
   importRepos,
   refreshGithubList,
@@ -30,7 +31,32 @@ export type RepoCard = {
   fork: boolean;
   archived: boolean;
   private: boolean;
+  owner: string;
 };
+
+/** One plain sentence about the token, so a missing private repository can be explained. */
+function tokenMessage(status: TokenStatus): { good: boolean; text: string } {
+  switch (status.state) {
+    case "none":
+      return { good: false, text: "No GITHUB_TOKEN is set, so only public repositories are listed. See the README, Step 10, to add one." };
+    case "rejected":
+      return { good: false, text: "GitHub rejected your GITHUB_TOKEN (expired, revoked or mistyped). Create a new one, update it in Vercel and Redeploy." };
+    case "unreachable":
+      return { good: false, text: "Couldn't reach GitHub to check your token. Try again in a minute." };
+    case "other-account":
+      return {
+        good: false,
+        text: `Your token belongs to @${status.login}, but the username above is a different account. Private repositories are only listed for the token's own account. Use a token made while signed in as that account.`,
+      };
+    case "ok":
+      return status.privateCount > 0
+        ? { good: true, text: `Token OK (@${status.login}). ${status.privateCount} private ${status.privateCount === 1 ? "repository" : "repositories"} found and listed below.` }
+        : {
+            good: false,
+            text: `Your token works (@${status.login}) but GitHub shows it no private repositories. When creating the token, set Repository access to "Only select repositories" (pick the private one) or "All repositories". If the repository belongs to an organisation, set Resource owner to that organisation. Then update GITHUB_TOKEN in Vercel and Redeploy.`,
+          };
+  }
+}
 
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -38,11 +64,14 @@ export function GithubImporter({
   username,
   repos,
   error,
+  tokenStatus,
   importedIds,
 }: {
   username: string;
   repos: RepoCard[] | null;
   error: string | null;
+  /** What GitHub says about GITHUB_TOKEN (null when no username is saved yet). */
+  tokenStatus: TokenStatus | null;
   /** GitHub repository ids that already have a project. */
   importedIds: number[];
 }) {
@@ -79,7 +108,7 @@ export function GithubImporter({
         title="Your GitHub account"
         description={
           (repos ?? []).some((repo) => repo.private)
-            ? "Public and private repositories. Nothing is changed on GitHub. A private project shows only its name and description on your site; its code link is hidden."
+            ? "Public and private repositories, including ones in organisations you belong to. Nothing is changed on GitHub. A private project shows only its name and description on your site; its code link is hidden."
             : "Public repositories. Nothing is changed on GitHub. To also list private ones, give your GITHUB_TOKEN access to them (see the README, Step 10)."
         }
       >
@@ -106,6 +135,16 @@ export function GithubImporter({
           </Button>
         </form>
       </Panel>
+
+      {tokenStatus && (
+        <Alert variant={tokenMessage(tokenStatus).good ? "default" : "destructive"}>
+          <KeyRound aria-hidden />
+          <AlertDescription>
+            <strong>GitHub token: </strong>
+            {tokenMessage(tokenStatus).text}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <Alert>
         <Lightbulb aria-hidden />
@@ -202,6 +241,9 @@ export function GithubImporter({
                             <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                               Imported
                             </span>
+                          )}
+                          {repo.owner && repo.owner.toLowerCase() !== username.toLowerCase() && (
+                            <span className="text-xs text-muted-foreground">{repo.owner}/</span>
                           )}
                           {repo.private && <span className="text-xs font-medium text-amber-600 dark:text-amber-400">private</span>}
                           {repo.fork && <span className="text-xs text-muted-foreground">fork</span>}

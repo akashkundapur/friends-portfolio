@@ -20,6 +20,8 @@ export type GithubRepo = {
   archived: boolean;
   /** Only ever true in the owner's dashboard list; the public site never sees private repositories. */
   private: boolean;
+  /** Who owns it: the user, or an organisation (only the owner-only list includes those). */
+  owner: string;
 };
 
 export type GithubUser = {
@@ -105,8 +107,10 @@ export async function getGithubRepos(username: string): Promise<GithubResult<Git
 }
 
 /** Keeps only the fields we use from one of GitHub's repository objects. */
-function toRepo(repo: GithubRepo): GithubRepo {
+function toRepo(repo: GithubRepo & { owner?: unknown }): GithubRepo {
+  const owner = (repo.owner as { login?: string } | undefined)?.login;
   return {
+    owner: typeof owner === "string" ? owner : "",
     id: repo.id,
     name: repo.name,
     description: repo.description,
@@ -120,6 +124,42 @@ function toRepo(repo: GithubRepo): GithubRepo {
     archived: repo.archived,
     private: repo.private === true,
   };
+}
+
+/** Repositories you own, ones you collaborate on, and ones in organisations you belong to. */
+const OWNER_AFFILIATION = "owner,collaborator,organization_member";
+
+export type TokenStatus =
+  | { state: "none" }
+  | { state: "rejected" }
+  | { state: "unreachable" }
+  | { state: "other-account"; login: string }
+  | { state: "ok"; login: string; privateCount: number };
+
+/**
+ * What GitHub says about GITHUB_TOKEN, for the dashboard: is it set, accepted, the right
+ * account's, and can it see any private repositories? Shown only to the owner. Never cached.
+ */
+export async function getTokenStatus(username: string): Promise<TokenStatus> {
+  if (!process.env.GITHUB_TOKEN?.trim()) return { state: "none" };
+
+  try {
+    const me = await githubFetch("/user", { cache: "no-store" });
+    if (me.status === 401 || me.status === 403) return { state: "rejected" };
+    if (!me.ok) return { state: "unreachable" };
+
+    const login = ((await me.json()) as { login?: string }).login ?? "";
+    if (login.toLowerCase() !== username.toLowerCase()) return { state: "other-account", login };
+
+    const response = await githubFetch(
+      `/user/repos?per_page=${PAGE_SIZE}&affiliation=${OWNER_AFFILIATION}&visibility=private`,
+      { cache: "no-store" },
+    );
+    const privateRepos = response.ok ? ((await response.json()) as unknown[]) : [];
+    return { state: "ok", login, privateCount: privateRepos.length };
+  } catch {
+    return { state: "unreachable" };
+  }
 }
 
 /**
@@ -140,7 +180,7 @@ export async function getOwnerRepos(username: string): Promise<GithubResult<Gith
         const repos: GithubRepo[] = [];
         for (let page = 1; page <= MAX_PAGES; page++) {
           const response = await githubFetch(
-            `/user/repos?per_page=${PAGE_SIZE}&sort=pushed&affiliation=owner&visibility=all&page=${page}`,
+            `/user/repos?per_page=${PAGE_SIZE}&sort=pushed&affiliation=${OWNER_AFFILIATION}&visibility=all&page=${page}`,
             { cache: "no-store" },
           );
           if (!response.ok) break;

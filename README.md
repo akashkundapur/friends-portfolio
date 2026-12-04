@@ -252,6 +252,13 @@ also *import* a private repository as a project, make the token able to see it:
 2. Replace `GITHUB_TOKEN` in Vercel with the new token and redeploy.
 3. Open **Import from GitHub**. Private repositories now appear with an amber **private** label.
 
+**Not showing up?** Open **Import from GitHub**: a **GitHub token** line at the top says what GitHub reports
+about your token (not set, rejected, belongs to another account, or accepted but sees no private repositories) and what
+to change. The two usual causes are a token created with *Public repositories* access, and forgetting to **Redeploy**
+after replacing it. For a repository owned by an organisation, choose that organisation as the token's **Resource
+owner** (it may need an organisation admin's approval). Organisation repositories appear with the organisation's name
+in front.
+
 A private project shows its name, description and tags on your site, but its code link is hidden, because visitors
 couldn't open it. Think before importing: anything in the description becomes public. The token can only *read*, and
 the site never changes anything on GitHub.
