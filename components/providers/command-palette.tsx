@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState, type ReactNode } from "react";
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
 import { scrollToSection } from "@/components/providers/smooth-scroll";
+import { OPEN_PALETTE_EVENT, type PaletteProps } from "@/lib/palette";
 import {
   Command,
   CommandDialog,
@@ -16,22 +17,19 @@ import {
   CommandList,
 } from "@/components/ui/command";
 
-export const OPEN_PALETTE_EVENT = "open-command-palette";
-
-export type PaletteProps = {
-  sections: { id: string; label: string }[];
-  resumeUrl: string | null;
-  email: string;
-  github: string | null;
-  linkedin: string | null;
-  x: string | null;
-};
-
 const isWebLink = (url: string | null): url is string => /^https?:\/\//i.test(url ?? "");
 
 /** Press Ctrl+K (⌘K on a Mac) anywhere to jump to a section or do something quickly. */
-export function CommandPalette({ sections, resumeUrl, email, github, linkedin, x }: PaletteProps) {
-  const [open, setOpen] = useState(false);
+export function CommandPalette({
+  sections,
+  resumeUrl,
+  email,
+  github,
+  linkedin,
+  x,
+  startOpen = false,
+}: PaletteProps & { /** Open as soon as it appears (used when it was loaded by the very key press that asked for it). */ startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
 

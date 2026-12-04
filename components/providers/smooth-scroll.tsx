@@ -1,9 +1,6 @@
 "use client";
 
-import "lenis/dist/lenis.css";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import type Lenis from "lenis";
 import { useEffect } from "react";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
@@ -24,30 +21,49 @@ export function scrollToSection(id: string) {
 /**
  * Lenis gives wheel scrolling a gentle glide. It shares one clock with GSAP so the pinned
  * projects section stays perfectly in step, and it steps aside while a dialog is open.
+ *
+ * Phones and tablets already scroll smoothly by themselves, so the engine (and GSAP) is only
+ * downloaded for visitors with a mouse who haven't asked for reduced motion.
  */
 export function SmoothScroll() {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia(REDUCED_MOTION).matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
 
-    const engine = new Lenis({ autoRaf: false, anchors: { offset: HEADER_OFFSET } });
-    lenis = engine;
-    engine.on("scroll", ScrollTrigger.update);
+    let stopped = false;
+    let teardown: (() => void) | undefined;
 
-    const tick = (seconds: number) => engine.raf(seconds * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    void Promise.all([import("lenis"), import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([{ default: LenisEngine }, { default: gsap }, { ScrollTrigger }]) => {
+        if (stopped) return;
+        gsap.registerPlugin(ScrollTrigger);
 
-    // Dialogs lock the page's scrolling; the engine must not scroll it behind them.
-    const syncWithDialogs = () => (document.body.hasAttribute("data-scroll-locked") ? engine.stop() : engine.start());
-    const observer = new MutationObserver(syncWithDialogs);
-    observer.observe(document.body, { attributes: true, attributeFilter: ["data-scroll-locked"] });
+        const engine = new LenisEngine({ autoRaf: false, anchors: { offset: HEADER_OFFSET } });
+        lenis = engine;
+        engine.on("scroll", ScrollTrigger.update);
+
+        const tick = (seconds: number) => engine.raf(seconds * 1000);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+
+        // Dialogs lock the page's scrolling; the engine must not scroll it behind them.
+        const syncWithDialogs = () =>
+          document.body.hasAttribute("data-scroll-locked") ? engine.stop() : engine.start();
+        const observer = new MutationObserver(syncWithDialogs);
+        observer.observe(document.body, { attributes: true, attributeFilter: ["data-scroll-locked"] });
+
+        teardown = () => {
+          observer.disconnect();
+          gsap.ticker.remove(tick);
+          engine.destroy();
+          lenis = null;
+        };
+      },
+    );
 
     return () => {
-      observer.disconnect();
-      gsap.ticker.remove(tick);
-      engine.destroy();
-      lenis = null;
+      stopped = true;
+      teardown?.();
     };
   }, []);
 

@@ -229,6 +229,13 @@ The GitHub stats and language chart work without any setup. The heatmap of your 
 The token also stops GitHub from rate-limiting your site. Don't forget to type your GitHub username in the
 dashboard under **Import from GitHub**.
 
+### Optional: a lighter, faster site (no 3D)
+
+The hero's 3D scene is the heaviest part of the site. It is only used on computers with a graphics card; phones
+get a soft glow instead. If you would rather have the fastest possible site, add `NEXT_PUBLIC_HERO_3D` = `off` in
+Vercel (**Settings → Environment Variables**) and redeploy. To preview either version without changing anything,
+add `?3d=on` or `?3d=off` to the end of your site's address.
+
 ---
 
 ## Changing a setting later

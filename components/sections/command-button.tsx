@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { OPEN_PALETTE_EVENT } from "@/components/providers/command-palette";
+import { OPEN_PALETTE_EVENT } from "@/lib/palette";
 
 /** The header's way in to the quick menu, for people who don't know the keyboard shortcut. */
 export function CommandButton() {

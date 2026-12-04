@@ -2,7 +2,7 @@ import Link from "next/link";
 import { About, type Stat } from "@/components/sections/about";
 import { Achievements } from "@/components/sections/achievements";
 import { Contact } from "@/components/sections/contact";
-import { CommandPalette } from "@/components/providers/command-palette";
+import { LazyCommandPalette } from "@/components/providers/lazy-command-palette";
 import { CustomCursor } from "@/components/providers/custom-cursor";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import { Footer } from "@/components/sections/footer";
@@ -93,7 +93,7 @@ export default async function HomePage() {
       <LoadingScreen name={profile.name} />
       <SmoothScroll />
       <CustomCursor />
-      <CommandPalette
+      <LazyCommandPalette
         sections={[{ id: "home", label: "Top" }, ...links]}
         resumeUrl={profile.resume_url}
         email={profile.contact_email}

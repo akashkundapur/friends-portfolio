@@ -67,7 +67,7 @@ export function AppearanceForm({ profile }: { profile: Profile }) {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[1fr_22rem]">
-      <aside className="xl:order-2">
+      <aside aria-label="Live preview" className="xl:order-2">
         <div className="xl:sticky xl:top-6">
           <PortfolioPreview profile={{ ...profile, ...live }} />
         </div>

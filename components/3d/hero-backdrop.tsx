@@ -19,10 +19,29 @@ type Plan = {
   quality: SceneQuality;
 };
 
-function supportsWebGL(): boolean {
+/** Names that mean "the processor is pretending to be a graphics card". */
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|software|basic render/i;
+
+/**
+ * Whether this browser can draw the 3D scene smoothly. Without a real graphics card, WebGL
+ * runs on the processor and would make the whole page sluggish, so those visitors keep the
+ * lightweight glow. Add ?3d=on to the address to force the scene, or ?3d=off to hide it.
+ */
+function canDrawScene(): boolean {
+  const override = new URLSearchParams(window.location.search).get("3d");
+  // NEXT_PUBLIC_HERO_3D=off turns the scene off for everyone (a lighter, faster site).
+  if (override === "off" || (process.env.NEXT_PUBLIC_HERO_3D === "off" && override !== "on")) return false;
+
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext(); // browsers only allow a handful of contexts
+
+    return override === "on" || !SOFTWARE_RENDERER.test(renderer);
   } catch {
     return false;
   }
@@ -44,7 +63,7 @@ export function HeroBackdrop() {
       hero &&
       window.matchMedia("(min-width: 768px)").matches &&
       !window.matchMedia(REDUCED_MOTION).matches &&
-      supportsWebGL();
+      canDrawScene();
 
     if (!hero || !wantsScene) {
       markSceneReady();
@@ -52,18 +71,31 @@ export function HeroBackdrop() {
     }
 
     const modest = (navigator.hardwareConcurrency ?? 8) <= 4;
-    setPlan({
-      eventSource: hero,
-      brand: cssVarToHex("--brand", "#7c5cff"),
-      brand2: cssVarToHex("--brand-2", "#38bdf8"),
-      dark: document.documentElement.classList.contains("dark"),
-      quality: modest ? "low" : "high",
-    });
+    const start = () =>
+      setPlan({
+        eventSource: hero,
+        brand: cssVarToHex("--brand", "#7c5cff"),
+        brand2: cssVarToHex("--brand-2", "#38bdf8"),
+        dark: document.documentElement.classList.contains("dark"),
+        quality: modest ? "low" : "high",
+      });
+
+    // Wait for the browser to be idle (at most 1.2 s), so loading the 3D engine doesn't
+    // compete with the page itself starting up. The CSS glow is already showing meanwhile.
+    // (Safari has no requestIdleCallback, so it falls back to a short timer.)
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    const idle = hasIdle
+      ? window.requestIdleCallback(start, { timeout: 1200 })
+      : window.setTimeout(start, 400);
 
     // Rest the GPU while the hero is out of view.
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(hero);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
   }, []);
 
   return (

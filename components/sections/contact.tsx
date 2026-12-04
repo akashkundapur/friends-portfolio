@@ -1,4 +1,4 @@
-import { ContactForm } from "@/components/sections/contact-form";
+import { LazyContactForm } from "@/components/sections/lazy-contact-form";
 import { SocialLinks } from "@/components/sections/social-links";
 import type { Profile } from "@/lib/types";
 
@@ -30,7 +30,7 @@ export function Contact({ profile }: { profile: Profile }) {
           )}
           <SocialLinks socials={profile.socials} />
         </div>
-        <ContactForm />
+        <LazyContactForm />
       </div>
     </section>
   );

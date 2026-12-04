@@ -15,7 +15,7 @@ export function FlipCard({ fact, index }: { fact: string; index: number }) {
       onFocus={(event) => event.currentTarget.matches(":focus-visible") && setFlipped(true)}
       onBlur={() => setFlipped(false)}
       data-flipped={flipped}
-      aria-label={`Fun fact: ${fact}`}
+      aria-label={`Flip me. Fun fact: ${fact}`}
       className="flip-card h-44 rounded-3xl text-left"
     >
       <span aria-hidden className="h-full">
