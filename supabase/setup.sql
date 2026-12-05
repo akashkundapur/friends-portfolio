@@ -1,4 +1,4 @@
-select set_config('portfolio.owner_email', 'you@example.com', false); -- 👈 CHANGE THIS: your email (keep the quotes)
+select set_config('portfolio.owner_email', 'you@example.com', false); -- 👈 replace ONLY you@example.com with your email. Leave 'portfolio.owner_email' exactly as it is.
 
 -- =============================================================================
 -- Portfolio database setup

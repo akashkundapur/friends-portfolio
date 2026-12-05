@@ -35,25 +35,27 @@ export type RepoCard = {
 };
 
 /** One plain sentence about the token, so a missing private repository can be explained. */
-function tokenMessage(status: TokenStatus): { good: boolean; text: string } {
+function tokenMessage(status: TokenStatus): { problem: boolean; text: string } {
+  // Only a token that is broken or belongs to someone else is a "problem" (shown in red).
+  // Having no token, or no private repositories, is perfectly normal.
   switch (status.state) {
     case "none":
-      return { good: false, text: "No GITHUB_TOKEN is set, so only public repositories are listed. See the README, Step 10, to add one." };
+      return { problem: false, text: "No GITHUB_TOKEN is set, so only public repositories are listed. That is fine unless you want to import a private one (README, Step 10)." };
     case "rejected":
-      return { good: false, text: "GitHub rejected your GITHUB_TOKEN (expired, revoked or mistyped). Create a new one, update it in Vercel and Redeploy." };
+      return { problem: true, text: "GitHub rejected your GITHUB_TOKEN (expired, revoked or mistyped). Create a new one, update it in Vercel and Redeploy." };
     case "unreachable":
-      return { good: false, text: "Couldn't reach GitHub to check your token. Try again in a minute." };
+      return { problem: false, text: "Couldn't reach GitHub to check your token. Try again in a minute." };
     case "other-account":
       return {
-        good: false,
+        problem: true,
         text: `Your token belongs to @${status.login}, but the username above is a different account. Private repositories are only listed for the token's own account. Use a token made while signed in as that account.`,
       };
     case "ok":
       return status.privateCount > 0
-        ? { good: true, text: `Token OK (@${status.login}). ${status.privateCount} private ${status.privateCount === 1 ? "repository" : "repositories"} found and listed below.` }
+        ? { problem: false, text: `Token OK (@${status.login}). ${status.privateCount} private ${status.privateCount === 1 ? "repository" : "repositories"} found and listed below.` }
         : {
-            good: false,
-            text: `Your token works (@${status.login}) but GitHub shows it no private repositories. When creating the token, set Repository access to "Only select repositories" (pick the private one) or "All repositories". If the repository belongs to an organisation, set Resource owner to that organisation. Then update GITHUB_TOKEN in Vercel and Redeploy.`,
+            problem: false,
+            text: `Token OK (@${status.login}). It can't see any private repositories, which is normal if you don't have any: all your public repositories are listed below. Only if you expected a private one: edit the token on GitHub, set Repository access to "Only select repositories" (tick that repository) or "All repositories", and reload this page. For an organisation's repository, the token's Resource owner must be that organisation.`,
           };
   }
 }
@@ -137,7 +139,7 @@ export function GithubImporter({
       </Panel>
 
       {tokenStatus && (
-        <Alert variant={tokenMessage(tokenStatus).good ? "default" : "destructive"}>
+        <Alert variant={tokenMessage(tokenStatus).problem ? "destructive" : "default"}>
           <KeyRound aria-hidden />
           <AlertDescription>
             <strong>GitHub token: </strong>

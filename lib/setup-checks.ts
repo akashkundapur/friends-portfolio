@@ -41,7 +41,7 @@ export async function getSetupWarnings(): Promise<SetupWarning[]> {
     warnings.push({
       title: "Your database needs a quick update",
       detail:
-        "New features (testimonials, avatar backgrounds and shapes, the status badge, hiding sections) need a database update. Open Supabase → SQL Editor → New query, paste the latest supabase/setup.sql with your email on line 1, and click Run. It only adds things and never overwrites your content.",
+        "Newer features (testimonials, avatar options, the status badge, hiding sections, phone theme, About numbers) need a database update. Open Supabase → SQL Editor → New query, paste the latest supabase/setup.sql and click Run. On line 1, replace ONLY you@example.com with your email and leave 'portfolio.owner_email' as it is. It only adds things and never overwrites your content.",
     });
   }
 

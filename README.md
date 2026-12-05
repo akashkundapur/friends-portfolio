@@ -97,6 +97,8 @@ You now have `github.com/YOUR-NAME/friends-portfolio`. Use *your* copy for every
 You should see a result row saying **✅ Your portfolio database is ready!** with your email.
 
 > If you see *"Please put YOUR email on line 1"*, you did not change the email. Fix line 1 and run again.
+> If you see *"invalid configuration parameter name"*, you replaced the wrong word: put your email where `you@example.com` is,
+> and leave `'portfolio.owner_email'` exactly as it is.
 > Running it again is always safe. It never overwrites your content.
 
 ## Step 4. Copy your Supabase keys
