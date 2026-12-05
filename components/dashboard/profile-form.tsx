@@ -111,10 +111,10 @@ export function ProfileForm({
       >
         <FieldGroup>
           <div className="grid gap-5 sm:grid-cols-2">
-            <TextField control={control} name="about_stats.projects" label="Projects" type="number" placeholder={`Automatic: ${autoCounts.projects}`} />
-            <TextField control={control} name="about_stats.skills" label="Skills" type="number" placeholder={`Automatic: ${autoCounts.skills}`} />
-            <TextField control={control} name="about_stats.achievements" label="Achievements" type="number" placeholder={`Automatic: ${autoCounts.achievements} (scrolling banner lines)`} />
-            <TextField control={control} name="about_stats.years" label="Years of experience" type="number" placeholder="Empty hides it" help="Shows as, for example, 4+." />
+            <TextField control={control} name="about_stats.projects" label="Projects" inputMode="numeric" maxLength={7} placeholder={`Automatic: ${autoCounts.projects}`} />
+            <TextField control={control} name="about_stats.skills" label="Skills" inputMode="numeric" maxLength={7} placeholder={`Automatic: ${autoCounts.skills}`} />
+            <TextField control={control} name="about_stats.achievements" label="Achievements" inputMode="numeric" maxLength={7} placeholder={`Automatic: ${autoCounts.achievements} (scrolling banner lines)`} />
+            <TextField control={control} name="about_stats.years" label="Years of experience" inputMode="numeric" maxLength={7} placeholder="Empty hides it" help="Digits only, for example 4. It shows as 4+." />
           </div>
         </FieldGroup>
       </Panel>

@@ -36,6 +36,7 @@ export function TextField<T extends FieldValues>({
   type?: string;
   maxLength?: number;
   autoComplete?: string;
+  inputMode?: "numeric" | "text";
 }) {
   const { field, fieldState } = useController({ control, name });
   const id = useId();

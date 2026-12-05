@@ -65,8 +65,21 @@ export const socialsSchema = z.object({
 
 /** A whole number typed in a box. Blank means "not set"; anything else must be 0 to 99,999. */
 const statNumber = z.preprocess(
-  (value) => (value === "" || value === null || value === undefined ? undefined : Number(value)),
-  z.number("Enter a whole number").int("Enter a whole number").min(0, "Can't be negative").max(99_999, "That's too large").optional(),
+  (value) => {
+    if (value === null || value === undefined) return undefined;
+    if (typeof value === "number") return value;
+    // People type "40+" or "1,200". A trailing + and thousands commas are fine; anything else must
+    // be an error the owner can see, never silently dropped.
+    const text = String(value).replace(/[\s,]/g, "").replace(/\+$/, "");
+    if (text === "") return undefined;
+    return /^\d+$/.test(text) ? Number(text) : Number.NaN;
+  },
+  z
+    .number("Enter a whole number, like 40")
+    .int("Enter a whole number, like 40")
+    .min(0, "Can't be negative")
+    .max(99_999, "That's too large")
+    .optional(),
 );
 
 export const aboutStatsSchema = z
