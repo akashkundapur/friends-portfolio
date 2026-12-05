@@ -8,6 +8,12 @@ import { parseStorageUrl } from "@/lib/storage";
 export type ActionResult = { ok: boolean; message: string };
 
 /**
+ * Thrown after most of a save went through but part of it could not be stored. It is shown to
+ * the owner as it is written (red), and the public pages are still refreshed for what did save.
+ */
+export class PartialSaveError extends Error {}
+
+/**
  * The shape of every dashboard mutation: confirm the owner, run the change, then
  * refresh the cached public pages so visitors see it within seconds.
  */
@@ -23,6 +29,10 @@ export async function ownerAction(
     return { ok: true, message: message ?? successMessage };
   } catch (error) {
     console.error("[dashboard action]", error);
+    if (error instanceof PartialSaveError) {
+      revalidatePath("/", "layout");
+      return { ok: false, message: error.message };
+    }
     if (error instanceof z.ZodError) {
       const issue = error.issues[0];
       return { ok: false, message: `${issue.path.join(" → ") || "Input"}: ${issue.message}` };
