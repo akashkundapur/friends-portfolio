@@ -51,3 +51,9 @@ OWNER-GUIDE.md
 [INFO] Recording command outcome: printf
 
 [OK] Command outcome recorded
+
+# private owner helpers
+OWNER-*
+[INFO] Recording command outcome: printf
+
+[OK] Command outcome recorded

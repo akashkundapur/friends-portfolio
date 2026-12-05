@@ -65,10 +65,13 @@ export default async function HomePage() {
   const activeProjectIds = projects
     .filter((project) => isActiveThisWeek(project, github?.active))
     .map((project) => project.id);
+  // A number typed in Profile → "Numbers on your About section" wins; a blank one counts automatically.
+  const typed = profile.about_stats ?? {};
   const stats: Stat[] = [
-    { label: "Projects", value: projects.length },
-    { label: "Skills", value: skills.length },
-    { label: "Achievements", value: profile.achievements.length },
+    { label: "Projects", value: typed.projects ?? projects.length },
+    { label: "Skills", value: typed.skills ?? skills.length },
+    { label: "Achievements", value: typed.achievements ?? profile.achievements.length },
+    { label: "Years of experience", value: typed.years ?? 0, plus: true },
   ].filter((stat) => stat.value > 0);
   const hasAbout = shown("about") && (Boolean(profile.bio) || profile.fun_facts.length > 0);
   const hasSkills = shown("skills") && skills.length > 0;

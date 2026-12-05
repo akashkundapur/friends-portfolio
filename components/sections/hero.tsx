@@ -26,7 +26,8 @@ export function Hero({ profile }: { profile: Profile }) {
   const nameSize = `clamp(2.25rem, ${Math.min(13, 88 / (longestWord * 0.55)).toFixed(2)}vw, 7rem)`;
 
   return (
-    <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden">
+    // select-none: dragging across the hero (it's full of buttons and animation) never highlights text.
+    <section id="home" className="aurora relative flex min-h-svh items-center overflow-hidden select-none">
       <HeroBackdrop scene={profile.hero_3d !== false} />
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[1fr_auto]">
         <div className="order-2 min-w-0 space-y-7 lg:order-1">

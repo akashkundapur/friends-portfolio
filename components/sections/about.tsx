@@ -6,7 +6,7 @@ import { parseBio } from "@/lib/bio";
 import { Section } from "@/components/sections/section";
 import type { Profile } from "@/lib/types";
 
-export type Stat = { label: string; value: number };
+export type Stat = { label: string; value: number; /** Show a "+" after the number, as in 4+. */ plus?: boolean };
 
 /** Normal paragraphs, plus "- " lines as bullet points. */
 function Bio({ text }: { text: string }) {
@@ -55,7 +55,7 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
         )}
 
         {stats.length > 0 && (
-          <dl className="grid grid-cols-3 gap-3 sm:gap-4">
+          <dl className={`grid gap-3 sm:gap-4 ${stats.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
             {stats.map((stat, index) => (
               <Reveal
                 key={stat.label}
@@ -63,8 +63,13 @@ export function About({ profile, stats }: { profile: Profile; stats: Stat[] }) {
                 className="glass flex flex-col-reverse items-center justify-center gap-1 rounded-3xl px-2 py-7 text-center sm:py-10"
               >
                 <dt className="text-xs text-muted-foreground sm:text-sm">{stat.label}</dt>
-                <dd className="font-heading text-4xl font-extrabold whitespace-nowrap text-accent-ink tabular-nums sm:text-6xl">
+                <dd
+                  className={`font-heading text-4xl font-extrabold whitespace-nowrap text-accent-ink tabular-nums ${
+                    stats.length > 3 ? "sm:text-5xl" : "sm:text-6xl"
+                  }`}
+                >
                   <CountUp value={stat.value} />
+                  {stat.plus && "+"}
                 </dd>
               </Reveal>
             ))}

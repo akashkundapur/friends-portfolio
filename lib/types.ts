@@ -9,6 +9,14 @@ export type ThemeMode = "dark" | "light";
 export type SkillsStyle = "bento" | "sphere";
 export type ProjectSource = "manual" | "github";
 
+/** Numbers the owner typed for the About tiles. A missing key means "count it automatically". */
+export type AboutStats = {
+  projects?: number;
+  skills?: number;
+  achievements?: number;
+  years?: number;
+};
+
 export type Socials = {
   github?: string;
   linkedin?: string;
@@ -47,6 +55,7 @@ export type Profile = {
   hero_3d: boolean;
   /** What first-time visitors on a phone see. `theme` is the same for computers. */
   theme_mobile: ThemeMode;
+  about_stats: AboutStats;
   onboarded: boolean;
   updated_at: string;
 };

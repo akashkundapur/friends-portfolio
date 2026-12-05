@@ -185,6 +185,7 @@ Open **Home → "What do you want to change?"** for shortcuts. In short:
 | You want to change | Go to |
 |---|---|
 | Name, role, location, and the glowing "Open to work" badge | **Profile** → *About you* |
+| The big numbers beside your bio (Projects, Skills, Achievements, years of experience) | **Profile** → *Numbers on your About section*. Leave a box empty to count automatically, type your own number to replace it, or `0` to hide that tile. |
 | Bio, with bullet points | **Profile** → *About you* → Bio. Start a line with `- ` (a dash and a space) for each bullet. Best: a short intro, then 3 to 6 bullets. It counts characters for you (reads best under 600, limit 1,500). |
 | Resume PDF | **Profile** → *Resume* |
 | GitHub, LinkedIn, X links | **Profile** → *Social links* |

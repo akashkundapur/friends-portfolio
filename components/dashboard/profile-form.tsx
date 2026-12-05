@@ -26,8 +26,11 @@ const BIO_EXAMPLE = [
 export function ProfileForm({
   profile,
   afterAbout,
+  autoCounts,
 }: {
   profile: Profile;
+  /** What each About tile shows by itself when its box is left empty. */
+  autoCounts: { projects: number; skills: number; achievements: number };
   /** Rendered between "About you" and "Social links" (the resume upload saves on its own). */
   afterAbout?: ReactNode;
 }) {
@@ -41,6 +44,12 @@ export function ProfileForm({
       location: profile.location,
       bio: profile.bio,
       status_text: profile.status_text ?? "",
+      about_stats: {
+        projects: profile.about_stats?.projects ?? "",
+        skills: profile.about_stats?.skills ?? "",
+        achievements: profile.about_stats?.achievements ?? "",
+        years: profile.about_stats?.years ?? "",
+      },
       fun_facts: profile.fun_facts,
       achievements: profile.achievements,
       socials: {
@@ -94,6 +103,21 @@ export function ProfileForm({
       </Panel>
 
       {afterAbout}
+
+      <Panel
+        id="about-numbers"
+        title="Numbers on your About section"
+        description="The big numbers next to your bio. Leave a box empty and it counts automatically from what you have added. Type your own number to replace it (for example your real total of projects), or 0 to hide that tile."
+      >
+        <FieldGroup>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField control={control} name="about_stats.projects" label="Projects" type="number" placeholder={`Automatic: ${autoCounts.projects}`} />
+            <TextField control={control} name="about_stats.skills" label="Skills" type="number" placeholder={`Automatic: ${autoCounts.skills}`} />
+            <TextField control={control} name="about_stats.achievements" label="Achievements" type="number" placeholder={`Automatic: ${autoCounts.achievements} (scrolling banner lines)`} />
+            <TextField control={control} name="about_stats.years" label="Years of experience" type="number" placeholder="Empty hides it" help="Shows as, for example, 4+." />
+          </div>
+        </FieldGroup>
+      </Panel>
 
       <Panel
         id="social-links"

@@ -5,6 +5,7 @@
 import * as z from "zod";
 import { AVATAR_SHAPES, GENERATED_STYLES } from "@/lib/avatar";
 import { SECTION_IDS } from "@/lib/sections";
+import type { AboutStats } from "@/lib/types";
 
 /** A cartoon style we offer, or the owner's own photo. */
 export const AVATAR_STYLES: [string, ...string[]] = ["photo", ...GENERATED_STYLES];
@@ -62,6 +63,22 @@ export const socialsSchema = z.object({
   website: optionalUrl,
 });
 
+/** A whole number typed in a box. Blank means "not set"; anything else must be 0 to 99,999. */
+const statNumber = z.preprocess(
+  (value) => (value === "" || value === null || value === undefined ? undefined : Number(value)),
+  z.number("Enter a whole number").int("Enter a whole number").min(0, "Can't be negative").max(99_999, "That's too large").optional(),
+);
+
+export const aboutStatsSchema = z
+  .object({
+    projects: statNumber,
+    skills: statNumber,
+    achievements: statNumber,
+    years: statNumber,
+  })
+  // Blank boxes are left out entirely, so a missing key always means "count it automatically".
+  .transform((stats) => Object.fromEntries(Object.entries(stats).filter(([, value]) => value !== undefined)) as AboutStats);
+
 export const profileSchema = z.object({
   name: requiredText("Your name", 80),
   role: text(80),
@@ -69,6 +86,7 @@ export const profileSchema = z.object({
   location: text(80),
   bio: text(BIO_MAX),
   status_text: text(60).default(""),
+  about_stats: aboutStatsSchema.default({}),
   fun_facts: stringList(140, 12),
   achievements: stringList(80, 20),
   socials: socialsSchema,

@@ -34,7 +34,7 @@ export async function getSetupWarnings(): Promise<SetupWarning[]> {
   // The code may be newer than the database (after "Sync fork"). Probe for the newest pieces.
   const db = createAdminClient();
   const [newColumns, newTable] = await Promise.all([
-    db.from("profile").select("hero_3d, theme_mobile, avatar_bg, avatar_shape, status_text, hidden_sections").limit(1),
+    db.from("profile").select("hero_3d, theme_mobile, about_stats, avatar_bg, avatar_shape, status_text, hidden_sections").limit(1),
     db.from("testimonials").select("id").limit(1),
   ]);
   if (isMissingTable(newColumns.error) || isMissingTable(newTable.error)) {

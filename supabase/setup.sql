@@ -68,6 +68,10 @@ alter table public.profile add column if not exists hero_3d boolean not null def
 -- "theme" is what first-time visitors on a computer see; this is the same for phones.
 alter table public.profile add column if not exists theme_mobile text not null default 'light'
   check (theme_mobile in ('dark', 'light'));
+-- Numbers on the About section that the owner types in by hand: {"projects": 40, "years": 4}.
+-- A missing key means "count it automatically".
+alter table public.profile add column if not exists about_stats jsonb not null default '{}'::jsonb
+  check (jsonb_typeof(about_stats) = 'object');
 
 -- The first version only allowed three avatar styles. Replace that with a simple length check.
 alter table public.profile drop constraint if exists profile_avatar_style_check;
