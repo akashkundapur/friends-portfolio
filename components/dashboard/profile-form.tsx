@@ -83,7 +83,7 @@ export function ProfileForm({
           />
           <TextField control={control} name="role" label="Role" placeholder="Full-Stack Developer" help="Shown with a typing effect under your name." />
           <TextField control={control} name="tagline" label="Tagline" placeholder="One sentence about what you love building." />
-          <TextField control={control} name="location" label="Location" placeholder="Bengaluru, India" />
+          <TextField control={control} name="location" label="Location" placeholder="City, Country" />
           <TextField
             control={control}
             name="bio"
