@@ -1,4 +1,4 @@
-import { getAvatarUrl } from "@/lib/avatar";
+import { getAvatarUrl, smallShapeClass } from "@/lib/avatar";
 import { accentToCssVars } from "@/lib/theme/accent";
 import type { Profile } from "@/lib/types";
 
@@ -19,8 +19,13 @@ export function PortfolioPreview({ profile }: { profile: Profile }) {
         <img
           src={getAvatarUrl(profile, 160)}
           alt=""
-          className="mx-auto size-20 rounded-full border-2 border-primary bg-card object-cover"
+          className={`mx-auto size-20 border-2 border-primary bg-card object-cover ${smallShapeClass(profile.avatar_shape)}`}
         />
+        {profile.status_text && (
+          <p className="glass mx-auto mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium">
+            <span className="size-2 rounded-full bg-emerald-500" /> {profile.status_text}
+          </p>
+        )}
         <p className="mt-3 text-2xl font-bold tracking-tight">{profile.name || "Your Name"}</p>
         <p className="font-medium text-accent-ink">{profile.role}</p>
         <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{profile.tagline}</p>

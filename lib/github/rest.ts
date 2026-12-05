@@ -18,6 +18,10 @@ export type GithubRepo = {
   pushed_at: string;
   fork: boolean;
   archived: boolean;
+  /** Only ever true in the owner's dashboard list; the public site never sees private repositories. */
+  private: boolean;
+  /** Who owns it: the user, or an organisation (only the owner-only list includes those). */
+  owner: string;
 };
 
 export type GithubUser = {
@@ -79,30 +83,116 @@ export async function getGithubUser(username: string): Promise<GithubResult<Gith
   return { ok: true, data: { login, name, html_url, public_repos, followers } };
 }
 
-/** The user's own public repositories, newest activity first (up to 100). */
+/** GitHub returns repositories 100 at a time. We read up to three pages, so up to 300. */
+const PAGE_SIZE = 100;
+const MAX_PAGES = 3;
+
+/** The user's own public repositories, newest activity first (up to 300). */
 export async function getGithubRepos(username: string): Promise<GithubResult<GithubRepo[]>> {
   if (!GITHUB_USERNAME.test(username)) return { ok: false, message: "That isn't a valid GitHub username." };
 
-  const result = await getJson<GithubRepo[]>(
-    `/users/${username}/repos?per_page=100&sort=pushed&type=owner`,
-    `user called “${username}”`,
-  );
-  if (!result.ok) return result;
+  const repos: GithubRepo[] = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const result = await getJson<GithubRepo[]>(
+      `/users/${username}/repos?per_page=${PAGE_SIZE}&sort=pushed&type=owner&page=${page}`,
+      `user called “${username}”`,
+    );
+    // A failure on the first page is an error; on a later page we keep what we already have.
+    if (!result.ok) return page === 1 ? result : { ok: true, data: repos.map(toRepo) };
+    repos.push(...result.data);
+    if (result.data.length < PAGE_SIZE) break;
+  }
 
+  return { ok: true, data: repos.map(toRepo) };
+}
+
+/** Keeps only the fields we use from one of GitHub's repository objects. */
+function toRepo(repo: GithubRepo & { owner?: unknown }): GithubRepo {
+  const owner = (repo.owner as { login?: string } | undefined)?.login;
   return {
-    ok: true,
-    data: result.data.map((repo) => ({
-      id: repo.id,
-      name: repo.name,
-      description: repo.description,
-      html_url: repo.html_url,
-      homepage: repo.homepage,
-      language: repo.language,
-      topics: repo.topics ?? [],
-      stargazers_count: repo.stargazers_count,
-      pushed_at: repo.pushed_at,
-      fork: repo.fork,
-      archived: repo.archived,
-    })),
+    owner: typeof owner === "string" ? owner : "",
+    id: repo.id,
+    name: repo.name,
+    description: repo.description,
+    html_url: repo.html_url,
+    homepage: repo.homepage,
+    language: repo.language,
+    topics: repo.topics ?? [],
+    stargazers_count: repo.stargazers_count,
+    pushed_at: repo.pushed_at,
+    fork: repo.fork,
+    archived: repo.archived,
+    private: repo.private === true,
   };
+}
+
+/** Repositories you own, ones you collaborate on, and ones in organisations you belong to. */
+const OWNER_AFFILIATION = "owner,collaborator,organization_member";
+
+export type TokenStatus =
+  | { state: "none" }
+  | { state: "rejected" }
+  | { state: "unreachable" }
+  | { state: "other-account"; login: string }
+  | { state: "ok"; login: string; privateCount: number };
+
+/**
+ * What GitHub says about GITHUB_TOKEN, for the dashboard: is it set, accepted, the right
+ * account's, and can it see any private repositories? Shown only to the owner. Never cached.
+ */
+export async function getTokenStatus(username: string): Promise<TokenStatus> {
+  if (!process.env.GITHUB_TOKEN?.trim()) return { state: "none" };
+
+  try {
+    const me = await githubFetch("/user", { cache: "no-store" });
+    if (me.status === 401 || me.status === 403) return { state: "rejected" };
+    if (!me.ok) return { state: "unreachable" };
+
+    const login = ((await me.json()) as { login?: string }).login ?? "";
+    if (login.toLowerCase() !== username.toLowerCase()) return { state: "other-account", login };
+
+    const response = await githubFetch(
+      `/user/repos?per_page=${PAGE_SIZE}&affiliation=${OWNER_AFFILIATION}&visibility=private`,
+      { cache: "no-store" },
+    );
+    const privateRepos = response.ok ? ((await response.json()) as unknown[]) : [];
+    return { state: "ok", login, privateCount: privateRepos.length };
+  } catch {
+    return { state: "unreachable" };
+  }
+}
+
+/**
+ * The owner's own repositories for the dashboard importer, private ones included when
+ * GITHUB_TOKEN can see them. GitHub only lists private repositories through the signed-in
+ * user's own endpoint, and only for the account the token belongs to, so this checks the token's
+ * owner matches the saved username. Anything else falls back to the public list.
+ * Never cached, and never used for the public site.
+ */
+export async function getOwnerRepos(username: string): Promise<GithubResult<GithubRepo[]>> {
+  if (!GITHUB_USERNAME.test(username)) return { ok: false, message: "That isn't a valid GitHub username." };
+
+  if (process.env.GITHUB_TOKEN?.trim()) {
+    try {
+      const me = await githubFetch("/user", { cache: "no-store" });
+      const login = me.ok ? (((await me.json()) as { login?: string }).login ?? "") : "";
+      if (login.toLowerCase() === username.toLowerCase()) {
+        const repos: GithubRepo[] = [];
+        for (let page = 1; page <= MAX_PAGES; page++) {
+          const response = await githubFetch(
+            `/user/repos?per_page=${PAGE_SIZE}&sort=pushed&affiliation=${OWNER_AFFILIATION}&visibility=all&page=${page}`,
+            { cache: "no-store" },
+          );
+          if (!response.ok) break;
+          const batch = (await response.json()) as GithubRepo[];
+          repos.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+        }
+        if (repos.length > 0) return { ok: true, data: repos.map(toRepo) };
+      }
+    } catch {
+      // Fall through to the public list.
+    }
+  }
+  return getGithubRepos(username);
 }

@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { CollectionName } from "@/lib/schemas";
-import type { Education, Experience, Project, Skill } from "@/lib/types";
+import type { Education, Experience, Project, Skill, Testimonial } from "@/lib/types";
 
 export type FieldConfig = {
   name: string;
@@ -10,9 +10,11 @@ export type FieldConfig = {
   kind: "text" | "textarea" | "slider" | "tags" | "switch" | "image";
   placeholder?: string;
   help?: string;
+  /** For "image" fields: where the upload goes, its shape, and whether it is cropped round. */
+  image?: { bucket: "avatars" | "project-images"; aspect: number; round?: boolean };
 };
 
-export type CollectionItem = Skill | Project | Experience | Education;
+export type CollectionItem = Skill | Project | Experience | Education | Testimonial;
 
 type CollectionConfig = {
   singular: string;
@@ -124,5 +126,40 @@ export const COLLECTIONS: Record<CollectionName, CollectionConfig> = {
     title: (item) => (item as Education).school,
     summary: (item) => [(item as Education).degree, (item as Education).year].filter(Boolean).join(" · "),
     leading: () => "🎓",
+  },
+  testimonials: {
+    singular: "testimonial",
+    emptyTitle: "No testimonials yet",
+    emptyHint: "Ask a teacher, manager or teammate for one or two kind sentences, then add them here.",
+    fields: [
+      {
+        name: "quote",
+        label: "What they said",
+        kind: "textarea",
+        placeholder: "Ships quickly and cares about the details.",
+        help: "One or two sentences read best. Up to 600 characters.",
+      },
+      { name: "author", label: "Their name", kind: "text", placeholder: "Alex Rivera" },
+      {
+        name: "role",
+        label: "Their role and company",
+        kind: "text",
+        placeholder: "Engineering Manager, Bright Labs",
+      },
+      {
+        name: "photo_url",
+        label: "Their photo",
+        kind: "image",
+        help: "Optional, and only with their permission. Without one we show their first letter.",
+        image: { bucket: "avatars", aspect: 1, round: true },
+      },
+    ],
+    defaults: { quote: "", author: "", role: "", photo_url: "" },
+    title: (item) => (item as Testimonial).author,
+    summary: (item) => {
+      const { quote } = item as Testimonial;
+      return quote.length > 80 ? `${quote.slice(0, 80)}…` : quote;
+    },
+    leading: () => "💬",
   },
 };

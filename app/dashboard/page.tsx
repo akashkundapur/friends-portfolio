@@ -16,13 +16,15 @@ const SHORTCUTS = [
   { emoji: "📣", label: "The scrolling banner", where: "Profile → Scrolling banner", href: "/dashboard/profile#banner" },
   { emoji: "🚀", label: "Project pictures, links and tags", where: "Projects → pencil icon", href: "/dashboard/projects" },
   { emoji: "💼", label: "Work experience bullet points", where: "Experience → pencil icon", href: "/dashboard/experience" },
-  { emoji: "🎨", label: "Photo, colour and theme", where: "Avatar & Theme", href: "/dashboard/appearance" },
+  { emoji: "🎨", label: "Photo, avatar style, colour and theme", where: "Avatar & Theme", href: "/dashboard/appearance" },
+  { emoji: "💬", label: "Testimonials from other people", where: "Testimonials", href: "/dashboard/testimonials" },
+  { emoji: "👁️", label: "Hide a section or the 3D hero", where: "Avatar & Theme → Sections", href: "/dashboard/appearance" },
   { emoji: "📄", label: "My resume PDF", where: "Profile → Resume", href: "/dashboard/profile#resume" },
 ] as const;
 
 export default async function DashboardHome() {
   const { supabase } = await requireOwner();
-  const [{ profile, skills, projects, experience, education }, warnings] = await Promise.all([
+  const [{ profile, skills, projects, experience, education, testimonials }, warnings] = await Promise.all([
     getDashboardPortfolio(supabase),
     getSetupWarnings(),
   ]);
@@ -41,6 +43,7 @@ export default async function DashboardHome() {
     { href: "/dashboard/projects", label: "Projects", count: projects.length, emoji: "🚀" },
     { href: "/dashboard/experience", label: "Experience", count: experience.length, emoji: "💼" },
     { href: "/dashboard/education", label: "Education", count: education.length, emoji: "🎓" },
+    { href: "/dashboard/testimonials", label: "Testimonials", count: testimonials.length, emoji: "💬" },
   ];
 
   return (
@@ -80,7 +83,7 @@ export default async function DashboardHome() {
           ))}
         </ul>
       </section>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map((card) => (
           <li key={card.href}>
             <Link

@@ -1,15 +1,27 @@
 "use server";
 
 import * as z from "zod";
-import { check, ownerAction, removeStoredFile } from "@/lib/actions/owner-action";
+import { check, ownerAction, PartialSaveError, removeStoredFile } from "@/lib/actions/owner-action";
+import { splitByColumns } from "@/lib/profile-columns";
 import { appearanceSchema, onboardingSchema, profileSchema, settingsSchema } from "@/lib/schemas";
 import { parseStorageUrl } from "@/lib/storage";
 import type { ServerSupabase } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
 async function updateProfile(supabase: ServerSupabase, values: Partial<Profile>) {
+  // A database created before a newer option existed doesn't have that column yet. Everything the
+  // database CAN store is saved, but the owner is told plainly about the rest, never "saved".
+  const { data: row } = check(await supabase.from("profile").select("*").eq("id", 1).single());
+  const { known, lost } = splitByColumns(row ?? {}, values as Record<string, unknown>);
+
   // `.single()` turns "no row was updated" into an error instead of silent success.
-  check(await supabase.from("profile").update(values).eq("id", 1).select("id").single());
+  check(await supabase.from("profile").update(known as Partial<Profile>).eq("id", 1).select("id").single());
+
+  if (lost.length > 0) {
+    throw new PartialSaveError(
+      `Saved, except your ${lost.join(" and ")}: your database needs a one-time update first. Open Supabase → SQL Editor, run the latest supabase/setup.sql, then save again.`,
+    );
+  }
 }
 
 export async function saveProfile(input: z.input<typeof profileSchema>) {

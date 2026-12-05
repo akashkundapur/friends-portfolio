@@ -9,16 +9,28 @@ import { Panel } from "@/components/dashboard/page-header";
 import { useAction } from "@/components/dashboard/use-action";
 import { FieldGroup } from "@/components/ui/field";
 import { saveProfile } from "@/lib/actions/profile";
-import { profileSchema } from "@/lib/schemas";
+import { BIO_SOFT_LIMIT } from "@/lib/bio";
+import { BIO_MAX, profileSchema } from "@/lib/schemas";
 import type { Profile } from "@/lib/types";
 
 type Values = z.input<typeof profileSchema>;
 
+const BIO_EXAMPLE = [
+  "I build fast, friendly web apps.",
+  "",
+  "- Final-year CS student at State University",
+  "- Shipped 10 side projects",
+  "- Currently learning Rust",
+].join("\n");
+
 export function ProfileForm({
   profile,
   afterAbout,
+  autoCounts,
 }: {
   profile: Profile;
+  /** What each About tile shows by itself when its box is left empty. */
+  autoCounts: { projects: number; skills: number; achievements: number };
   /** Rendered between "About you" and "Social links" (the resume upload saves on its own). */
   afterAbout?: ReactNode;
 }) {
@@ -31,6 +43,13 @@ export function ProfileForm({
       tagline: profile.tagline,
       location: profile.location,
       bio: profile.bio,
+      status_text: profile.status_text ?? "",
+      about_stats: {
+        projects: profile.about_stats?.projects ?? "",
+        skills: profile.about_stats?.skills ?? "",
+        achievements: profile.about_stats?.achievements ?? "",
+        years: profile.about_stats?.years ?? "",
+      },
       fun_facts: profile.fun_facts,
       achievements: profile.achievements,
       socials: {
@@ -55,14 +74,50 @@ export function ProfileForm({
       <Panel id="about-you" title="About you">
         <FieldGroup>
           <TextField control={control} name="name" label="Name" placeholder="Priya Sharma" />
+          <TextField
+            control={control}
+            name="status_text"
+            label="Status badge"
+            placeholder="Open to work"
+            help="A small glowing badge above your name, like “Open to work” or “Studying at MIT”. Leave empty to hide it."
+          />
           <TextField control={control} name="role" label="Role" placeholder="Full-Stack Developer" help="Shown with a typing effect under your name." />
           <TextField control={control} name="tagline" label="Tagline" placeholder="One sentence about what you love building." />
           <TextField control={control} name="location" label="Location" placeholder="Bengaluru, India" />
-          <TextField control={control} name="bio" label="Bio" multiline help="A short paragraph or two about your story." />
+          <TextField
+            control={control}
+            name="bio"
+            label="Bio"
+            multiline
+            rows={9}
+            counter={{ soft: BIO_SOFT_LIMIT, hard: BIO_MAX }}
+            placeholder={BIO_EXAMPLE}
+            help={
+              <>
+                Write a sentence or two, then start a line with <strong>- </strong> (a dash and a space) for each bullet
+                point. Best: an intro under 200 characters and 3 to 6 bullets of under 90 characters each.
+              </>
+            }
+          />
         </FieldGroup>
       </Panel>
 
       {afterAbout}
+
+      <Panel
+        id="about-numbers"
+        title="Numbers on your About section"
+        description="The big numbers next to your bio. Leave a box empty and it counts automatically from what you have added. Type your own number to replace it (for example your real total of projects), or 0 to hide that tile."
+      >
+        <FieldGroup>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField control={control} name="about_stats.projects" label="Projects" type="number" placeholder={`Automatic: ${autoCounts.projects}`} />
+            <TextField control={control} name="about_stats.skills" label="Skills" type="number" placeholder={`Automatic: ${autoCounts.skills}`} />
+            <TextField control={control} name="about_stats.achievements" label="Achievements" type="number" placeholder={`Automatic: ${autoCounts.achievements} (scrolling banner lines)`} />
+            <TextField control={control} name="about_stats.years" label="Years of experience" type="number" placeholder="Empty hides it" help="Shows as, for example, 4+." />
+          </div>
+        </FieldGroup>
+      </Panel>
 
       <Panel
         id="social-links"

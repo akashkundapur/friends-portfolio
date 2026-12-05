@@ -20,6 +20,34 @@ export function projectImage(
   return { src: screenshotUrl(project.live_url), isScreenshot: true };
 }
 
+/** Repositories pushed to in the last 7 days, as GitHub ids and lower-case page addresses. */
+export type ActiveRepos = { ids: number[]; urls: string[] };
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The repositories (from GitHub's list, newest push first) that were pushed to within a week. */
+export function activeThisWeek(
+  repos: { id: number; html_url: string; pushed_at: string; archived: boolean }[],
+  now = Date.now(),
+): ActiveRepos {
+  const recent = repos.filter((repo) => !repo.archived && now - Date.parse(repo.pushed_at) <= WEEK_MS);
+  return { ids: recent.map((repo) => repo.id), urls: recent.map((repo) => normalizeRepoUrl(repo.html_url)) };
+}
+
+function normalizeRepoUrl(url: string): string {
+  return url.trim().toLowerCase().replace(/\.git$/, "").replace(/\/+$/, "");
+}
+
+/** True when this project's repository was pushed to in the last 7 days. Matches by GitHub id, or by link for hand-added projects. */
+export function isActiveThisWeek(
+  project: Pick<Project, "github_repo_id" | "repo_url">,
+  active: ActiveRepos | null | undefined,
+): boolean {
+  if (!active) return false;
+  if (project.github_repo_id !== null && active.ids.includes(project.github_repo_id)) return true;
+  return Boolean(project.repo_url) && active.urls.includes(normalizeRepoUrl(project.repo_url!));
+}
+
 export function isVercelUrl(url: string | null): boolean {
   if (!url) return false;
   try {

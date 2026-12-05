@@ -19,15 +19,17 @@ function Track({
   heading,
   icon: Icon,
   entries,
+  className,
 }: {
   heading: string;
   icon: ComponentType<{ className?: string }>;
   entries: Entry[];
+  className?: string;
 }): ReactNode {
   if (entries.length === 0) return null;
 
   return (
-    <div>
+    <div className={className}>
       <h3 className="mb-6 flex items-center gap-3 text-2xl font-bold">
         <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
           <Icon className="size-5" />
@@ -93,7 +95,9 @@ export function Timeline({
             body: job.description,
           }))}
         />
+        {/* On a phone the two lists stack, and study comes first. From lg up, work sits on the left. */}
         <Track
+          className="order-first lg:order-none"
           heading="Study"
           icon={GraduationCap}
           entries={education.map((item) => ({

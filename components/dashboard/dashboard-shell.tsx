@@ -8,6 +8,7 @@ import {
   House,
   Inbox,
   LogOut,
+  MessageSquareQuote,
   Palette,
   Settings,
   Sparkles,
@@ -31,6 +32,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard/github", label: "Import from GitHub", icon: GitHubIcon },
   { href: "/dashboard/experience", label: "Experience", icon: Briefcase },
   { href: "/dashboard/education", label: "Education", icon: GraduationCap },
+  { href: "/dashboard/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/dashboard/messages", label: "Messages", icon: Inbox },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
@@ -83,7 +85,7 @@ export function DashboardShell({ unread, children }: { unread: number; children:
 
   return (
     <div className="min-h-dvh md:flex">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 overflow-y-auto border-r bg-card p-4 md:flex">
+      <aside aria-label="Dashboard menu" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 overflow-y-auto border-r bg-card p-4 md:flex">
         <p className="mb-3 px-3 text-lg font-semibold">✨ Dashboard</p>
         <nav aria-label="Dashboard" className="flex flex-col gap-1">
           {links("flex items-center gap-3 px-3 py-2 text-sm")}

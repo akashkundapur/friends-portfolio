@@ -1,11 +1,14 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { REDUCED_MOTION } from "@/lib/use-media";
 
 /**
  * Eases a block in as it scrolls into view. Blocks already on screen, and everything
  * when motion is reduced or scripts are off, are simply shown, so nothing is ever hidden for good.
+ *
+ * It uses an IntersectionObserver for the "already on screen?" check instead of measuring each
+ * block, which would force the browser to lay the page out again and again while it loads.
  */
 export function Reveal({
   children,
@@ -22,14 +25,20 @@ export function Reveal({
 }) {
   const ref = useRef<HTMLElement>(null);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const element = ref.current;
     if (!element || window.matchMedia(REDUCED_MOTION).matches) return;
-    if (element.getBoundingClientRect().top < window.innerHeight * 0.92) return;
 
-    element.dataset.reveal = "pending";
+    let first = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
+        if (first) {
+          first = false;
+          // On screen when the page loaded: leave it alone. Otherwise hide it until it scrolls in.
+          if (entry.isIntersecting) return observer.disconnect();
+          element.dataset.reveal = "pending";
+          return;
+        }
         if (!entry.isIntersecting) return;
         element.dataset.reveal = "done";
         observer.disconnect();

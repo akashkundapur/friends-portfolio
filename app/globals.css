@@ -340,7 +340,7 @@
   animation: page-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Loading screen. If scripts never run, it still lets go after five seconds. */
+/* Loading screen. If scripts are slow or never run, it still lets go after about two seconds. */
 @keyframes loader-fallback {
   to {
     opacity: 0;
@@ -348,12 +348,12 @@
   }
 }
 .loader {
-  animation: loader-fallback 0.4s ease 5s forwards;
+  animation: loader-fallback 0.3s ease 2.2s forwards;
 }
 .loader[data-done="true"] {
   animation: none;
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+  transition: clip-path 0.55s cubic-bezier(0.7, 0, 0.2, 1);
   pointer-events: none;
 }
 
@@ -411,4 +411,32 @@ html.custom-cursor * {
 html.custom-cursor input,
 html.custom-cursor textarea {
   cursor: text !important;
+}
+
+/* Smooth-scroll engine styles (from the Lenis package). Kept here so the engine itself can load only when needed. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
 }

@@ -1,46 +1,35 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "motion/react";
-import type { PointerEvent, ReactNode } from "react";
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { REDUCED_MOTION, useMedia } from "@/lib/use-media";
 
-/** Pulls its content a little toward the mouse. Mouse only; touch and reduced motion get a plain wrapper. */
-export function Magnetic({
-  children,
-  strength = 0.3,
-  className = "",
-}: {
-  children: ReactNode;
-  /** How far it follows the pointer, as a fraction of the distance from its centre. */
-  strength?: number;
-  className?: string;
-}) {
+type Props = { children: ReactNode; strength?: number; className?: string };
+
+/**
+ * Pulls its content a little toward the mouse. It is a plain wrapper for touch screens and
+ * reduced motion, and the animation code is only downloaded when a mouse is present.
+ */
+export function Magnetic({ children, strength = 0.3, className = "" }: Props) {
   const hasMouse = useMedia("(pointer: fine)");
   const reduced = useMedia(REDUCED_MOTION);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 220, damping: 16, mass: 0.35 });
-  const springY = useSpring(y, { stiffness: 220, damping: 16, mass: 0.35 });
+  const wantsEffect = hasMouse && !reduced;
+  const [Active, setActive] = useState<ComponentType<Props> | null>(null);
 
-  if (!hasMouse || reduced) return <div className={className}>{children}</div>;
+  useEffect(() => {
+    if (!wantsEffect || Active) return;
+    let cancelled = false;
+    void import("@/components/sections/magnetic-active").then((module) => {
+      if (!cancelled) setActive(() => module.MagneticActive);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [wantsEffect, Active]);
 
-  const follow = (event: PointerEvent<HTMLDivElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    x.set((event.clientX - (box.left + box.width / 2)) * strength);
-    y.set((event.clientY - (box.top + box.height / 2)) * strength);
-  };
-
+  if (!wantsEffect || !Active) return <div className={className}>{children}</div>;
   return (
-    <motion.div
-      className={className}
-      style={{ x: springX, y: springY }}
-      onPointerMove={follow}
-      onPointerLeave={() => {
-        x.set(0);
-        y.set(0);
-      }}
-    >
+    <Active strength={strength} className={className}>
       {children}
-    </motion.div>
+    </Active>
   );
 }

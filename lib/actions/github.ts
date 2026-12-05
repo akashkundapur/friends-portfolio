@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { updateTag } from "next/cache";
 import * as z from "zod";
 import { check, ownerAction } from "@/lib/actions/owner-action";
-import { getGithubRepos, type GithubRepo } from "@/lib/github/rest";
+import { getOwnerRepos, type GithubRepo } from "@/lib/github/rest";
 import { mergeRepoIntoProject, projectFromRepo } from "@/lib/github/sync";
 import { githubUsername } from "@/lib/schemas";
 import type { ServerSupabase } from "@/lib/supabase/server";
@@ -34,7 +34,7 @@ async function loadRepos(supabase: ServerSupabase): Promise<GithubRepo[]> {
   const username = data?.github_username;
   if (!username) throw new Error("Save your GitHub username first.");
 
-  const result = await getGithubRepos(username);
+  const result = await getOwnerRepos(username);
   if (!result.ok) throw new Error(result.message);
   return result.data;
 }

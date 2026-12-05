@@ -34,10 +34,11 @@ function ImageField({ control, config }: { control: Control<FieldValues>; config
     <Field>
       <FieldLabel>{config.label}</FieldLabel>
       <ImageUploader
-        bucket="project-images"
-        label="image"
-        aspect={16 / 10}
-        maxWidth={1600}
+        bucket={config.image?.bucket ?? "project-images"}
+        label={config.image?.round ? "photo" : "image"}
+        aspect={config.image?.aspect ?? 16 / 10}
+        maxWidth={config.image?.round ? 640 : 1600}
+        round={config.image?.round}
         value={field.value}
         onChange={(url) => field.onChange(url ?? "")}
       />

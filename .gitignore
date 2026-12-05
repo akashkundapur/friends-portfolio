@@ -45,3 +45,15 @@ next-env.d.ts
 
 # local tool state
 .claude-flow/
+
+# owner-only notes, never pushed
+OWNER-GUIDE.md
+[INFO] Recording command outcome: printf
+
+[OK] Command outcome recorded
+
+# private owner helpers
+OWNER-*
+[INFO] Recording command outcome: printf
+
+[OK] Command outcome recorded

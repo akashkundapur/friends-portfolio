@@ -1,4 +1,5 @@
 import "server-only";
+import { isMissingTable } from "@/lib/data/missing";
 import { getMissingEnv, isEmailConfigured } from "@/lib/env";
 import { isOwnerEmail } from "@/lib/owner";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,6 +28,20 @@ export async function getSetupWarnings(): Promise<SetupWarning[]> {
       title: "Owner email mismatch: saving will fail",
       detail:
         "The email in your database is different from OWNER_EMAIL. Run supabase/setup.sql again with the right email on line 1.",
+    });
+  }
+
+  // The code may be newer than the database (after "Sync fork"). Probe for the newest pieces.
+  const db = createAdminClient();
+  const [newColumns, newTable] = await Promise.all([
+    db.from("profile").select("hero_3d, theme_mobile, about_stats, avatar_bg, avatar_shape, status_text, hidden_sections").limit(1),
+    db.from("testimonials").select("id").limit(1),
+  ]);
+  if (isMissingTable(newColumns.error) || isMissingTable(newTable.error)) {
+    warnings.push({
+      title: "Your database needs a quick update",
+      detail:
+        "Newer features (testimonials, avatar options, the status badge, hiding sections, phone theme, About numbers) need a database update. Open Supabase → SQL Editor → New query, paste the latest supabase/setup.sql and click Run. On line 1, replace ONLY you@example.com with your email and leave 'portfolio.owner_email' as it is. It only adds things and never overwrites your content.",
     });
   }
 

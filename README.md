@@ -5,15 +5,18 @@ only you can log in and change it. It runs on free plans (Vercel + Supabase) and
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvanshul22%2Ffriends-portfolio&project-name=my-portfolio&repository-name=my-portfolio&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,OWNER_EMAIL,CRON_SECRET&envDescription=Copy%20these%20from%20your%20Supabase%20project.%20OWNER_EMAIL%20is%20your%20own%20email.&envLink=https%3A%2F%2Fgithub.com%2Fvanshul22%2Ffriends-portfolio%23step-4-copy-your-supabase-keys)
 
+> 🤝 **New to this? Read [SETUP-GUIDE.md](SETUP-GUIDE.md)**, a friendlier walkthrough with a "you should see…" line at every step.
+
 > **The button above is the quick path, but prefer the steps below.** The button makes a *copy* of this
 > repository that can no longer receive template updates. Following **Steps 1–7** (fork, then import
 > your fork) keeps the **Sync fork** button working.
 
 **What you get**
 
-- A public site: hero with a 3D scene, about with flip cards, skills (cards or a 3D tag sphere), projects,
-  GitHub stats, experience timeline, scrolling banner and a contact form. Dark and light themes tinted by your
-  accent colour. It works on phones.
+- A public site: hero with a 3D scene, about with bullet points and flip cards, skills (cards or a 3D tag sphere),
+  projects (with an "Active this week" badge), GitHub stats, experience and study timeline, testimonials, a scrolling
+  banner and a contact form. Dark and light themes tinted by your accent colour, with a separate default for phones.
+  It works on phones.
 - A dashboard at `/dashboard`: edit everything, reorder by dragging, upload your photo, project
   pictures and resume, preview colours live, import projects from GitHub, read messages, back up your data.
 - Login by emailed link, for one owner email only. No passwords.
@@ -52,14 +55,14 @@ Keep a **notes file** open (Notepad is fine). You will copy a few values into it
 - [ ] Step 5. Put the site online with Vercel
 - [ ] Step 6. Tell Supabase your site's address
 - [ ] Step 7. Log in
-- [ ] *(optional)* Steps 9 and 10: email notifications and the GitHub heatmap
+- [ ] *(optional)* Steps 9, 10 and 11: email notifications, the GitHub heatmap, and showing up on Google
 - [ ] *(optional)* [Run it on your computer](#run-it-on-your-computer)
 
 ---
 
 ## Step 1. Make your own copy (fork)
 
-1. Open this repository on GitHub while signed in.
+1. Open the template at <https://github.com/vanshul22/friends-portfolio> while signed in to GitHub.
 2. Click the **Fork** button in the top-right corner of the page.
 3. Leave the defaults and click **Create fork**.
 
@@ -94,6 +97,8 @@ You now have `github.com/YOUR-NAME/friends-portfolio`. Use *your* copy for every
 You should see a result row saying **✅ Your portfolio database is ready!** with your email.
 
 > If you see *"Please put YOUR email on line 1"*, you did not change the email. Fix line 1 and run again.
+> If you see *"invalid configuration parameter name"*, you replaced the wrong word: put your email where `you@example.com` is,
+> and leave `'portfolio.owner_email'` exactly as it is.
 > Running it again is always safe. It never overwrites your content.
 
 ## Step 4. Copy your Supabase keys
@@ -181,12 +186,17 @@ Open **Home → "What do you want to change?"** for shortcuts. In short:
 
 | You want to change | Go to |
 |---|---|
-| Name, role, bio, location | **Profile** → *About you* |
+| Name, role, location, and the glowing "Open to work" badge | **Profile** → *About you* |
+| The big numbers beside your bio (Projects, Skills, Achievements, years of experience) | **Profile** → *Numbers on your About section*. Leave a box empty to count automatically, type your own number to replace it, or `0` to hide that tile. |
+| Bio, with bullet points | **Profile** → *About you* → Bio. Start a line with `- ` (a dash and a space) for each bullet. Best: a short intro, then 3 to 6 bullets. It counts characters for you (reads best under 600, limit 1,500). |
 | Resume PDF | **Profile** → *Resume* |
 | GitHub, LinkedIn, X links | **Profile** → *Social links* |
 | Fun facts (the flip cards) | **Profile** → *Fun facts* |
 | The scrolling banner | **Profile** → *Scrolling banner* |
-| Photo or cartoon avatar, colour, dark or light | **Avatar & Theme** (with a live preview) |
+| Photo or one of 20 cartoon avatars, its background colour and frame shape | **Avatar & Theme** (with a live preview) |
+| Accent colour, and dark or light for computers and for phones separately | **Avatar & Theme** |
+| Turn the 3D hero off, or hide a whole section | **Avatar & Theme** → *Hero background* and *Sections on your site* |
+| Kind words from other people | **Testimonials** (a name, role, quote and optional photo each) |
 | Skills, and how they look | **Skills**, and *Skills style* in **Avatar & Theme** |
 | Project picture, live link, code link, tags | **Projects** → tap the pencil |
 | Bring projects in from GitHub | **Import from GitHub** (type your username once) |
@@ -214,6 +224,11 @@ the visitor a short "thanks, I got it"):
 
 The dashboard shows an "Email not set up yet" note until both are in place.
 
+**Check that it works.** Open **Settings → Email notifications** and press **Send a test email**. It tells you exactly
+what Gmail said, in plain words. This matters because the contact form never shows email problems to visitors: the
+message is always saved in **Messages** either way. The most common fix is a wrong or retyped app password; make a new
+one and update `GMAIL_APP_PASSWORD`, then redeploy.
+
 ## Step 10. Optional: GitHub contribution heatmap
 
 The GitHub stats and language chart work without any setup. The heatmap of your daily activity needs a read-only token:
@@ -226,6 +241,61 @@ The GitHub stats and language chart work without any setup. The heatmap of your 
 
 The token also stops GitHub from rate-limiting your site. Don't forget to type your GitHub username in the
 dashboard under **Import from GitHub**.
+
+**GitHub achievements.** The badges on your GitHub profile (Pull Shark, YOLO, Quickdraw and so on) appear in the
+GitHub section automatically. GitHub has no official feature for sharing them, so the site reads your public profile
+page once an hour. If you have none, or GitHub ever changes that page, the box simply doesn't show.
+
+**Importing private repositories (optional).** The public site and its stats only ever use public repositories. To
+also *import* a private repository as a project, make the token able to see it:
+
+1. Create the token as above, but under **Repository access** choose **Only select repositories** and pick the private
+   ones (or **All repositories**). Leave permissions alone: read-only access to basic repository information is
+   included automatically.
+2. Replace `GITHUB_TOKEN` in Vercel with the new token and redeploy.
+3. Open **Import from GitHub**. Private repositories now appear with an amber **private** label.
+
+**Not showing up?** Open **Import from GitHub**: a **GitHub token** line at the top says what GitHub reports
+about your token (not set, rejected, belongs to another account, or accepted but sees no private repositories) and what
+to change. The two usual causes are a token created with *Public repositories* access, and forgetting to **Redeploy**
+after replacing it. For a repository owned by an organisation, choose that organisation as the token's **Resource
+owner** (it may need an organisation admin's approval). Organisation repositories appear with the organisation's name
+in front.
+
+A private project shows its name, description and tags on your site, but its code link is hidden, because visitors
+couldn't open it. Think before importing: anything in the description becomes public. The token can only *read*, and
+the site never changes anything on GitHub.
+
+## Step 11. Optional: get found on Google and look good when shared
+
+**This already works with no setup.** The site builds its search title, description, link-preview card, sitemap
+and `robots.txt` from *your* name, role, bio, colour and address, and it follows your address automatically
+(including a custom domain). Edit your profile in the dashboard and they update by themselves.
+
+To check the share card, open `https://your-address/opengraph-image`. That picture is what WhatsApp, LinkedIn, X and
+Slack show when someone pastes your link. (Those apps remember old previews for a while; changing your name
+may take a day to show up there.)
+
+To make Google notice your site sooner:
+
+1. Open [search.google.com/search-console](https://search.google.com/search-console) and click **Add property**.
+2. Choose **URL prefix** and type your address, for example `https://your-address.vercel.app`. Click **Continue**.
+3. Pick the **HTML tag** method. Copy only the code after `content="` (it looks like `AbC123…`), not the whole tag.
+4. In Vercel (**Settings → Environment Variables**) add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` = that code,
+   then redeploy. Back in Search Console, click **Verify**.
+5. In Search Console open **Sitemaps**, type `sitemap.xml` and click **Submit**.
+
+Google can take days to a few weeks to list a brand-new site. The default starter name ("Your Name") is
+deliberately not advertised, so edit your profile first.
+
+## Optional: a lighter, faster site (no 3D)
+
+The hero's 3D scene is the heaviest part of the site. It is only used on computers with a graphics card, and it is
+only loaded once a visitor moves the mouse, taps or scrolls (or after 5 quiet seconds), so it never slows down the first
+view. Phones get a soft glow instead. If you would rather have the fastest possible site, open **Dashboard → Avatar &
+Theme → Hero background** and choose **Soft glow** (no redeploy needed). To turn it off for everyone with a setting
+instead, add `NEXT_PUBLIC_HERO_3D` = `off` in Vercel and redeploy. To preview either version without changing
+anything, add `?3d=on` or `?3d=off` to the end of your site's address.
 
 ---
 
@@ -241,12 +311,18 @@ Vercel only reads settings when it builds. After adding or editing a variable:
    `https://your-domain.com/auth/callback` to **Redirect URLs**.
 3. Log in from the new address from then on.
 
+Your search title, link-preview card, sitemap and `robots.txt` switch to the new domain by themselves after the
+next deploy. If they don't (for example the site is not on Vercel), add `NEXT_PUBLIC_SITE_URL` = `https://your-domain.com`
+in Vercel and redeploy. If you added the old address to Google Search Console, add the new one there too.
+
 ## Getting future updates of this template
 
 1. Open your fork on GitHub.
 2. If it says *"This branch is N commits behind"*, click **Sync fork → Update branch**.
 3. Vercel rebuilds by itself within a minute. Your content is in Supabase, so nothing you wrote is touched.
-4. If an update says the database changed, run `supabase/setup.sql` again (Step 3). It is always safe to re-run.
+4. **Run `supabase/setup.sql` again (Step 3) after an update that adds features.** It is always safe to re-run and only
+   adds things. If you forget, your dashboard shows a yellow **"Your database needs a quick update"** note, and the new
+   options simply don't save until you do it. Your existing site keeps working in the meantime.
 
 ## Your free database never falls asleep
 
@@ -351,7 +427,8 @@ edit in the dashboard on one shows up on the other.
 | **"Couldn't load your data"** | Step 3 was not run or failed, the keys are wrong, or the project is paused (**Restore** it on supabase.com). |
 | **Image or resume upload fails** | Pictures must be under 2 MB (they are shrunk for you), resumes must be a PDF under 5 MB. |
 | **GitHub import says the request limit was reached** | Add a `GITHUB_TOKEN` (Step 10). |
-| **Contact messages don't reach your inbox** | They are always in the dashboard's **Messages** tab. For email, check Step 9, then look in spam. |
+| **Contact messages don't reach your inbox** | They are always in the dashboard's **Messages** tab. For email, go to **Settings → Send a test email**: it shows Gmail's exact complaint. Then check Step 9, and look in spam. |
+| **"Your database needs a quick update"** in the dashboard | Run the latest `supabase/setup.sql` again in Supabase's SQL Editor (Step 3, with your email on line 1). It never overwrites your content. |
 | **Changes don't show on the site** | Give it a few seconds and refresh. If a *setting* changed, you need to redeploy. |
 | **Everything vanished after a mistake** | **Dashboard → Settings → Import JSON** restores a backup you exported earlier. Export one now and then. |
 

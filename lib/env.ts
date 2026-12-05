@@ -47,6 +47,12 @@ export const ENV_VARS: EnvVarInfo[] = [
     where: "e.g. https://yourname.vercel.app",
   },
   {
+    name: "NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION",
+    required: false,
+    what: "Lets you prove to Google that this site is yours (Search Console).",
+    where: "Google Search Console → add your site → HTML tag → the code after content=",
+  },
+  {
     name: "GMAIL_USER",
     required: false,
     what: "Gmail address that sends contact form notifications.",
@@ -110,10 +116,32 @@ export function getTrustedOrigin(requestOrigin: string | null): string {
     : getSiteUrl();
 }
 
-/** The public address of the site, without a trailing slash. */
+/**
+ * Turns whatever someone typed ("my-site.com", "https://my-site.com/", "http://localhost:3000/x")
+ * into a clean origin like "https://my-site.com", or null when it is not an address at all.
+ * A missing "https://" is added, and paths, queries and trailing slashes are dropped.
+ */
+export function normalizeSiteUrl(input: string | undefined | null): string | null {
+  const text = input?.trim();
+  if (!text) return null;
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The public address of the site, without a trailing slash. Every SEO output (page address,
+ * sitemap, robots, share image links, structured data) is built from this, so it always
+ * matches the visitor's own site. Order: NEXT_PUBLIC_SITE_URL, then the domain Vercel gives
+ * this project (a custom domain if one is attached), then localhost for local development.
+ */
 export function getSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const url = explicit || (vercel ? `https://${vercel}` : "http://localhost:3000");
-  return url.replace(/\/+$/, "");
+  return (
+    normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) ??
+    normalizeSiteUrl(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+    "http://localhost:3000"
+  );
 }

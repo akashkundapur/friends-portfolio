@@ -1,8 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import { isMissingTable } from "@/lib/data/missing";
 import { getMissingEnv } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Education, Experience, Profile, Project, Skill } from "@/lib/types";
+import type { Education, Experience, Profile, Project, Skill, Testimonial } from "@/lib/types";
 
 export type Portfolio = {
   profile: Profile;
@@ -10,6 +11,7 @@ export type Portfolio = {
   projects: Project[];
   experience: Experience[];
   education: Education[];
+  testimonials: Testimonial[];
 };
 
 /** The profile for the layout (theme, colour, SEO). Never throws: null means "use defaults". */
@@ -30,15 +32,19 @@ export const getPortfolio = cache(async (): Promise<Portfolio | null> => {
   if (getMissingEnv().length > 0) return null;
 
   const db = createPublicClient();
-  const [profile, skills, projects, experience, education] = await Promise.all([
+  const [profile, skills, projects, experience, education, testimonials] = await Promise.all([
     db.from("profile").select("*").eq("id", 1).maybeSingle(),
     db.from("skills").select("*").order("sort_order").order("created_at"),
     db.from("projects").select("*").order("sort_order").order("created_at"),
     db.from("experience").select("*").order("sort_order").order("created_at"),
     db.from("education").select("*").order("sort_order").order("created_at"),
+    db.from("testimonials").select("*").order("sort_order").order("created_at"),
   ]);
 
-  const error = [profile, skills, projects, experience, education].find((r) => r.error)?.error;
+  // A portfolio whose owner hasn't re-run setup.sql yet has no testimonials table: not an error.
+  const testimonialsMissing = isMissingTable(testimonials.error);
+  const error = [profile, skills, projects, experience, education, testimonialsMissing ? null : testimonials]
+    .find((r) => r?.error)?.error;
   if (error) {
     console.error("[portfolio]", error.message);
     if (process.env.NEXT_PHASE === "phase-production-build") return null;
@@ -52,5 +58,6 @@ export const getPortfolio = cache(async (): Promise<Portfolio | null> => {
     projects: projects.data ?? [],
     experience: experience.data ?? [],
     education: education.data ?? [],
+    testimonials: testimonials.data ?? [],
   };
 });

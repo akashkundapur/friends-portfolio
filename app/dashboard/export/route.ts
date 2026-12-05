@@ -5,11 +5,11 @@ import { getDashboardPortfolio } from "@/lib/data/dashboard";
 /** Downloads the whole portfolio as a JSON backup. */
 export async function GET() {
   const { supabase } = await requireOwner();
-  const { profile, skills, projects, experience, education } =
+  const { profile, skills, projects, experience, education, testimonials } =
     await getDashboardPortfolio(supabase);
 
   const body = JSON.stringify(
-    { version: 1, exported_at: new Date().toISOString(), profile, skills, projects, experience, education },
+    { version: 1, exported_at: new Date().toISOString(), profile, skills, projects, experience, education, testimonials },
     null,
     2,
   );

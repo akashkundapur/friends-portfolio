@@ -10,7 +10,7 @@ export async function resetToDummyData() {
   });
 }
 
-const LISTS = ["skills", "projects", "experience", "education"] as const;
+const LISTS = ["skills", "projects", "experience", "education", "testimonials"] as const;
 
 /** Replaces the portfolio with the contents of a backup file. Messages are untouched. */
 export async function importData(json: string) {
@@ -27,13 +27,20 @@ export async function importData(json: string) {
     const backup = backupSchema.parse(raw);
     const db = supabase as unknown as SupabaseClient;
 
-    check(await db.from("profile").upsert({ id: 1, ...backup.profile, onboarded: true }));
+    // Options a portfolio's database doesn't have yet (setup.sql not re-run) are left out.
+    const { data: existing } = check(await db.from("profile").select("*").eq("id", 1).maybeSingle());
+    const profileRow = existing
+      ? Object.fromEntries(Object.entries(backup.profile).filter(([column]) => column in existing))
+      : backup.profile;
+    check(await db.from("profile").upsert({ id: 1, ...profileRow, onboarded: true }));
 
     for (const table of LISTS) {
+      const incoming = backup[table];
+      if (!incoming) continue; // an older backup has no testimonials: keep the ones you have
       // Insert the new rows first and delete the old ones only if that worked, so a
       // failure half-way never leaves a list empty.
       const { data: old } = check(await db.from(table).select("id"));
-      const rows: Record<string, unknown>[] = backup[table].map((row) =>
+      const rows: Record<string, unknown>[] = incoming.map((row) =>
         Object.fromEntries(
           Object.entries(row).map(([key, value]) => [
             key,

@@ -1,6 +1,8 @@
 import "server-only";
+import { getGithubAchievements, type GithubAchievement } from "@/lib/github/achievements";
 import { getContributions, type ContributionCalendar } from "@/lib/github/graphql";
 import { getGithubRepos, getGithubUser } from "@/lib/github/rest";
+import { activeThisWeek, type ActiveRepos } from "@/lib/projects";
 
 export type LanguageShare = { name: string; count: number; percent: number };
 
@@ -12,6 +14,10 @@ export type GithubSummary = {
   followers: number;
   languages: LanguageShare[];
   calendar: ContributionCalendar | null;
+  /** Repositories pushed to in the last 7 days. */
+  active: ActiveRepos;
+  /** The badges on the GitHub profile (Pull Shark, YOLO...). Empty when there are none. */
+  achievements: GithubAchievement[];
 };
 
 /**
@@ -21,10 +27,11 @@ export type GithubSummary = {
 export async function getGithubSummary(username: string): Promise<GithubSummary | null> {
   if (!username) return null;
 
-  const [user, repos, calendar] = await Promise.all([
+  const [user, repos, calendar, achievements] = await Promise.all([
     getGithubUser(username),
     getGithubRepos(username),
     getContributions(username),
+    getGithubAchievements(username),
   ]);
   if (!user.ok || !repos.ok) return null;
 
@@ -47,5 +54,7 @@ export async function getGithubSummary(username: string): Promise<GithubSummary 
     followers: user.data.followers,
     languages,
     calendar,
+    active: activeThisWeek(repos.data),
+    achievements,
   };
 }

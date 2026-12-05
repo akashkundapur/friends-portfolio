@@ -24,9 +24,14 @@ export function TextField<T extends FieldValues>({
   label,
   help,
   multiline,
+  rows,
+  counter,
   ...inputProps
 }: BaseProps<T> & {
   multiline?: boolean;
+  rows?: number;
+  /** Shows a live character count: calm up to `soft`, a warning above it, and the hard limit. */
+  counter?: { soft: number; hard: number };
   placeholder?: string;
   type?: string;
   maxLength?: number;
@@ -45,8 +50,18 @@ export function TextField<T extends FieldValues>({
         value={field.value ?? ""}
         id={id}
         aria-invalid={fieldState.invalid}
-        rows={multiline ? 4 : undefined}
+        rows={multiline ? (rows ?? 4) : undefined}
       />
+      {counter && (
+        <p
+          aria-live="polite"
+          className={`text-sm tabular-nums ${
+            String(field.value ?? "").length > counter.soft ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
+          }`}
+        >
+          {String(field.value ?? "").length} characters. Reads best under {counter.soft}; the limit is {counter.hard}.
+        </p>
+      )}
       {help && <FieldDescription>{help}</FieldDescription>}
       <FieldError errors={[fieldState.error]} />
     </Field>

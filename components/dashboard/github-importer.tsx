@@ -1,6 +1,6 @@
 "use client";
 
-import { Lightbulb, RefreshCw, Search, Star, TriangleAlert } from "lucide-react";
+import { KeyRound, Lightbulb, RefreshCw, Search, Star, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Panel } from "@/components/dashboard/page-header";
 import { useAction } from "@/components/dashboard/use-action";
@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import type { TokenStatus } from "@/lib/github/rest";
 import {
   importRepos,
   refreshGithubList,
@@ -29,7 +30,35 @@ export type RepoCard = {
   pushed_at: string;
   fork: boolean;
   archived: boolean;
+  private: boolean;
+  owner: string;
 };
+
+/** One plain sentence about the token, so a missing private repository can be explained. */
+function tokenMessage(status: TokenStatus): { problem: boolean; text: string } {
+  // Only a token that is broken or belongs to someone else is a "problem" (shown in red).
+  // Having no token, or no private repositories, is perfectly normal.
+  switch (status.state) {
+    case "none":
+      return { problem: false, text: "No GITHUB_TOKEN is set, so only public repositories are listed. That is fine unless you want to import a private one (README, Step 10)." };
+    case "rejected":
+      return { problem: true, text: "GitHub rejected your GITHUB_TOKEN (expired, revoked or mistyped). Create a new one, update it in Vercel and Redeploy." };
+    case "unreachable":
+      return { problem: false, text: "Couldn't reach GitHub to check your token. Try again in a minute." };
+    case "other-account":
+      return {
+        problem: true,
+        text: `Your token belongs to @${status.login}, but the username above is a different account. Private repositories are only listed for the token's own account. Use a token made while signed in as that account.`,
+      };
+    case "ok":
+      return status.privateCount > 0
+        ? { problem: false, text: `Token OK (@${status.login}). ${status.privateCount} private ${status.privateCount === 1 ? "repository" : "repositories"} found and listed below.` }
+        : {
+            problem: false,
+            text: `Token OK (@${status.login}). It can't see any private repositories, which is normal if you don't have any: all your public repositories are listed below. Only if you expected a private one: edit the token on GitHub, set Repository access to "Only select repositories" (tick that repository) or "All repositories", and reload this page. For an organisation's repository, the token's Resource owner must be that organisation.`,
+          };
+  }
+}
 
 const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -37,11 +66,14 @@ export function GithubImporter({
   username,
   repos,
   error,
+  tokenStatus,
   importedIds,
 }: {
   username: string;
   repos: RepoCard[] | null;
   error: string | null;
+  /** What GitHub says about GITHUB_TOKEN (null when no username is saved yet). */
+  tokenStatus: TokenStatus | null;
   /** GitHub repository ids that already have a project. */
   importedIds: number[];
 }) {
@@ -74,7 +106,14 @@ export function GithubImporter({
 
   return (
     <div className="space-y-5">
-      <Panel title="Your GitHub account" description="Public repositories only. Nothing is changed on GitHub.">
+      <Panel
+        title="Your GitHub account"
+        description={
+          (repos ?? []).some((repo) => repo.private)
+            ? "Public and private repositories, including ones in organisations you belong to. Nothing is changed on GitHub. A private project shows only its name and description on your site; its code link is hidden."
+            : "Public repositories. Nothing is changed on GitHub. To also list private ones, give your GITHUB_TOKEN access to them (see the README, Step 10)."
+        }
+      >
         <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(event) => {
@@ -99,6 +138,16 @@ export function GithubImporter({
         </form>
       </Panel>
 
+      {tokenStatus && (
+        <Alert variant={tokenMessage(tokenStatus).problem ? "destructive" : "default"}>
+          <KeyRound aria-hidden />
+          <AlertDescription>
+            <strong>GitHub token: </strong>
+            {tokenMessage(tokenStatus).text}
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Alert>
         <Lightbulb aria-hidden />
         <AlertDescription>
@@ -118,7 +167,7 @@ export function GithubImporter({
       {importedIds.length > 0 && (
         <Panel
           title="Keep imported projects up to date"
-          description={`${importedIds.length} ${importedIds.length === 1 ? "project is" : "projects are"} linked to GitHub. Syncing refreshes star counts and, by default, keeps anything you edited by hand.`}
+          description={`${importedIds.length} ${importedIds.length === 1 ? "project is" : "projects are"} linked to GitHub. Syncing refreshes star counts and anything you haven't edited, and keeps the parts you changed by hand.`}
         >
           <div className="flex flex-wrap items-center gap-4">
             <Button size="lg" disabled={pending} onClick={() => run(() => syncGithubProjects(overwrite))}>
@@ -195,6 +244,10 @@ export function GithubImporter({
                               Imported
                             </span>
                           )}
+                          {repo.owner && repo.owner.toLowerCase() !== username.toLowerCase() && (
+                            <span className="text-xs text-muted-foreground">{repo.owner}/</span>
+                          )}
+                          {repo.private && <span className="text-xs font-medium text-amber-600 dark:text-amber-400">private</span>}
                           {repo.fork && <span className="text-xs text-muted-foreground">fork</span>}
                           {repo.archived && <span className="text-xs text-muted-foreground">archived</span>}
                         </span>
